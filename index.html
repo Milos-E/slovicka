@@ -1,0 +1,1998 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f3fbf">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Slovíčka">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<title>Zkoušení slovíček</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#0d1424);--ink:light-dark(#121a2e,#e9edf7);--mut:light-dark(#5a6378,#9aa4bb);--blue:#1f3fbf;--blue2:light-dark(#1f3fbf,#16286e);--red:#e2303a;--ok:#118a52;--card:light-dark(#fff,#16203a);--line:light-dark(#dfe4ef,#27324f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+button{touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:active{transform:scale(.97)}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:0;padding:0 18px;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--blue2);color:#fff}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:14px;flex-wrap:wrap}
+header h1{font-size:22px;font-weight:800;display:flex;align-items:center;gap:10px}
+header h1 span{background:var(--red);border-radius:6px;padding:2px 8px;font-size:15px}
+nav{display:flex;gap:6px}
+nav button{background:transparent;color:#cfd8ff}
+nav button[aria-current=true]{background:#fff;color:var(--blue)}
+header .wrap{padding-top:max(14px,env(safe-area-inset-top))}
+@media(max-width:700px){
+  header .wrap{padding-block:max(10px,env(safe-area-inset-top)) 6px}
+  header h1{font-size:20px}
+  nav{position:fixed;z-index:8;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:6px 10px calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr;gap:8px;box-shadow:0 -6px 20px #0002}
+  nav button{color:var(--mut);min-height:50px;font-size:15px}
+  nav button[aria-current=true]{background:var(--blue);color:#fff}
+  body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+}
+</style>
+<header><div class="wrap">
+  <h1><span>EN</span> Slovíčka</h1>
+  <nav>
+    <button id="tabTest" aria-current="true">Zkoušení</button>
+    <button id="tabList">Moje slovíčka</button>
+  </nav>
+</div></header>
+
+<style>
+#test{background:var(--blue2);color:#fff;padding:8px 0 56px}
+.setup{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:22px}
+.setup label{display:grid;gap:4px;font-size:13px;color:#cfd8ff}
+.rg{display:flex;gap:6px}.rg input{width:5.5em;min-height:44px;border-radius:10px;border:1px solid #4660d6;background:#14288a;color:#fff;padding:0 10px}
+#rangeBox{grid-column:1/-1}
+.extra{font-size:15px;color:var(--mut);margin:-6px 0 0}
+.more{display:block;margin:14px auto 0}
+.setup select{min-height:44px;border-radius:10px;border:1px solid #4660d6;background:#14288a;color:#fff;padding:0 10px}
+.go{background:var(--red);color:#fff}
+.stage{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px}
+@media(max-width:800px){.stage{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);color:var(--ink);border-radius:18px;padding:28px;min-height:340px;display:flex;flex-direction:column;gap:18px;box-shadow:0 18px 40px #0003}
+.meta{display:flex;justify-content:space-between;font-size:14px;color:var(--mut)}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red);width:0;transition:width .3s}
+.dir{font-size:13px;color:var(--mut)}
+.word{font-family:Archivo,sans-serif;font-weight:800;font-size:clamp(34px,7vw,56px);line-height:1.05;overflow-wrap:anywhere;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.say{background:var(--bg);color:var(--blue);min-height:40px;padding:0 12px;font-size:14px}
+.ans{display:flex;gap:10px;flex-wrap:wrap}
+.ans input{flex:1 1 220px;min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:0 14px;font-size:18px}
+.chk{background:var(--blue);color:#fff;min-height:52px}
+.mic{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;background:var(--card);color:var(--blue);border:2px solid var(--blue)}
+.mic[hidden]{display:none}
+.mic.on{background:var(--red);border-color:var(--red);color:#fff;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--red) 25%,transparent)}}
+.vhint{font-size:13px;color:var(--mut);margin:-6px 0 0}
+.vhint:empty{display:none}
+.microw{display:flex;gap:10px;flex-wrap:wrap}
+.microw .mic{flex:1 1 100%}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opts button{background:var(--bg);border:2px solid var(--line);min-height:56px;text-align:left;font-weight:500;overflow-wrap:anywhere}
+.opts button.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--card))}
+.opts button.bad{border-color:var(--red);background:color-mix(in srgb,var(--red) 15%,var(--card))}
+.fb{min-height:52px;border-radius:12px;padding:12px 14px;font-weight:600;display:none}
+.fb.good{display:block;background:color-mix(in srgb,var(--ok) 14%,var(--card));color:var(--ok)}
+.fb.bad{display:block;background:color-mix(in srgb,var(--red) 12%,var(--card));color:var(--red)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto}
+.ghost{background:transparent;border:2px solid var(--line);color:var(--ink)}
+.side{display:grid;gap:14px;align-content:start}
+.stat{background:#ffffff14;border-radius:14px;padding:16px 18px}
+.stat b{display:block;font-family:Archivo,sans-serif;font-size:40px;line-height:1}
+.stat small{color:#cfd8ff}
+.hint{font-size:14px;color:#cfd8ff}
+.end h2{font-size:40px}
+.end ul{margin:0;padding-left:20px}
+.exs{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px}
+.exs h4{margin:0;font:600 14px Inter,sans-serif;color:var(--mut)}
+.ex{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;background:var(--bg);border-radius:12px;padding:10px 12px}
+.lv{font:700 11px Inter,sans-serif;border-radius:6px;padding:3px 6px;margin-top:2px;color:#fff;background:#4a63d9}
+.lv.b1{background:#1f3fbf}.lv.b2{background:var(--red)}
+.ex p{margin:0;cursor:pointer}
+.ex p mark{background:color-mix(in srgb,var(--red) 22%,transparent);color:inherit;border-radius:3px;padding:0 2px}
+.ex .cz{display:block;font-size:14px;color:var(--mut);margin-top:3px}
+.ex .cz[hidden]{display:none}
+.ex .hint2{font-size:12px;color:var(--mut)}
+.ex button{min-height:40px;min-width:44px;padding:0 10px;background:var(--card);color:var(--blue);border:1px solid var(--line)}
+.exbar{display:flex;gap:8px;flex-wrap:wrap}
+.exbar button{min-height:40px;font-size:14px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+#sheet{position:fixed;inset:0;z-index:20;background:#0008;display:none;align-items:flex-end;justify-content:center}
+#sheet.on{display:flex}
+#sheet .in{background:var(--card);color:var(--ink);width:min(720px,100%);max-height:88dvh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:grid;gap:12px}
+#sheet .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#sheet h3{font-size:24px;overflow-wrap:anywhere}
+#sheet .x{background:var(--bg);color:var(--ink)}
+@media(min-width:701px){#sheet{align-items:center}#sheet .in{border-radius:18px}}
+.mstat{display:none}
+@media(max-width:700px){
+  #test{padding:4px 0 24px;min-height:calc(100dvh - 50px)}
+  .wrap{padding:0 14px}
+  .setup{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+  .setup select{width:100%}
+  .setup .go{grid-column:1/-1;min-height:52px;font-size:17px}
+  body.running .setup{display:none}
+  .side{display:none}
+  .card{padding:18px;min-height:0;gap:14px;border-radius:16px}
+  .word{font-size:clamp(30px,9vw,44px)}
+  .ans{flex-direction:column}
+  .ans input{flex:none;width:100%}
+  .chk{width:100%}
+  .mic{width:100%}
+  .opts{grid-template-columns:1fr}
+  .opts button{min-height:58px;font-size:17px}
+  .row button{flex:1}
+  .mstat{display:block;text-align:center;color:#cfd8ff;font-size:14px;margin-top:14px}
+}
+</style>
+<section id="test"><div class="wrap">
+  <div class="setup">
+    <label>Směr<select id="sDir">
+      <option value="en">angličtina → čeština</option>
+      <option value="cs">čeština → angličtina</option>
+      <option value="mix">náhodně</option>
+    </select></label>
+    <label>Způsob<select id="sMode">
+      <option value="type">psát odpověď</option>
+      <option value="choice">vybrat ze 4 možností</option>
+    </select></label>
+    <label>Počet<select id="sCount">
+      <option>10</option><option selected>20</option><option>50</option><option value="0">všechna</option>
+    </select></label>
+    <label>Která slova<select id="sPool">
+      <option value="all">všechna</option>
+      <option value="weak">jen ta, kde chybuji</option>
+      <option value="range">rozsah podle čísla</option>
+      <option value="last" id="optLast">poslední přidaná</option>
+    </select></label>
+    <label id="rangeBox" hidden>Od – do (č. slovíčka)<span class="rg"><input id="rFrom" type="number" inputmode="numeric" min="1" value="1"><input id="rTo" type="number" inputmode="numeric" min="1" value="50"></span></label>
+    <button class="go" id="start">Začít test</button>
+  </div>
+
+  <div class="stage">
+    <div class="card" id="card"></div>
+    <aside class="side">
+      <div class="stat"><b id="stOk">0</b><small>správně v tomto testu</small></div>
+      <div class="stat"><b id="stBad">0</b><small>chyb v tomto testu</small></div>
+      <div class="stat"><b id="stTotal">0</b><small>slovíček v seznamu</small></div>
+      <p class="hint">Enter = zkontrolovat a pokračovat. Na velikosti písmen nezáleží a diakritika se kontroluje, jen pokud to zapneš v seznamu. Víc překladů odděl čárkou nebo lomítkem.</p>
+    </aside>
+  </div>
+  <p class="mstat" id="mstat"></p>
+</div></section>
+
+<style>
+#list{padding:40px 0 60px;display:none}
+#list h2{font-size:40px;margin-bottom:6px}
+.lead{color:var(--mut);margin:0 0 24px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-bottom:28px}
+@media(max-width:800px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:12px;align-content:start}
+.box h3{font-size:20px}
+.box input,.box textarea{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:8px 12px}
+.box textarea{min-height:120px;resize:vertical}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px}
+@media(max-width:520px){.pair{grid-template-columns:minmax(0,1fr)}}
+.blue{background:var(--blue);color:#fff}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.tools input[type=search]{flex:1 1 220px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 12px}
+.tools label{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mut)}
+.vc select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 8px;max-width:220px}
+.tools input[type=checkbox]{width:20px;height:20px;accent-color:var(--red)}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td input{width:100%;min-height:38px;border:1px solid transparent;border-radius:8px;background:transparent;padding:0 8px}
+td input:hover,td input:focus{border-color:var(--line);background:var(--bg)}
+.sc{font-size:14px;white-space:nowrap}
+.sc .w{color:var(--red);font-weight:600}
+.del{background:transparent;color:var(--red);padding:0 10px}
+.small{font-size:13px;color:var(--mut)}
+@media(max-width:700px){#list{padding:24px 0 30px}#list h2{font-size:32px}.box{padding:16px}.tools label{min-height:44px}.tools button{flex:1}.del{min-height:40px;border:1px solid var(--line)}.stack td input{border-color:var(--line);background:var(--bg)}}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));max-width:calc(100% - 24px);transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;display:none;gap:12px;align-items:center;z-index:9}
+.toast button{background:var(--red);color:#fff;min-height:36px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;color:var(--mut)}}
+</style>
+<section id="list"><div class="wrap">
+  <h2>Moje slovíčka</h2>
+  <p class="lead">Seznam obsahuje 1 435 slovíček z tvého souboru ENGLISH a ukládá se v tomhle prohlížeči. Slovíčka můžeš upravovat, mazat i přidávat. Číslo vlevo slouží pro test podle rozsahu. Tlačítko Věty ukáže 5 vzorových vět s překladem a přečtením.</p>
+
+  <div class="grid2">
+    <div class="box">
+      <h3>Přidat slovíčko</h3>
+      <form id="addF" class="pair">
+        <input id="aEn" placeholder="anglicky, např. apple" autocomplete="off" autocapitalize="off" autocorrect="off" enterkeyhint="next" lang="en" required>
+        <input id="aCs" placeholder="česky, např. jablko" autocomplete="off" autocapitalize="off" enterkeyhint="done" lang="cs" required>
+        <button class="blue">Přidat</button>
+      </form>
+      <p class="small">Víc významů napiš oddělené čárkou: „house, home“.</p>
+    </div>
+    <div class="box">
+      <h3>Vložit hromadně</h3>
+      <textarea id="bulk" placeholder="apple - jablko&#10;to borrow - půjčit si&#10;bike; kolo, bicykl"></textarea>
+      <div class="row">
+        <button class="blue" id="bulkAdd">Vložit řádky</button>
+        <button class="ghost" id="copyAll">Zkopírovat seznam</button>
+      </div>
+      <div class="row">
+        <button class="ghost" id="backup">Uložit zálohu</button>
+        <button class="ghost" id="restoreBtn">Obnovit ze zálohy</button>
+        <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+      </div>
+      <p class="small">Záloha uloží slovíčka i statistiky do souboru, který si můžeš uložit do Souborů nebo poslat. Jeden pár na řádek, oddělovač tabulátor, středník, „=“ nebo pomlčka (bere se poslední pomlčka, takže „take - took - taken - brát“ funguje).</p>
+    </div>
+  </div>
+
+  <div class="tools">
+    <input type="search" id="q" placeholder="Hledat ve slovíčkách">
+    <label><input type="checkbox" id="strict"> kontrolovat diakritiku</label>
+    <label class="vc">Hlas<select id="voice"></select><button class="ghost" id="vtest" type="button">▶ zkusit</button></label>
+    <button class="ghost" id="resetStats">Vynulovat statistiky</button>
+    <button class="ghost" id="restore">Obnovit původní seznam</button>
+    <button class="ghost" id="clearAll">Smazat vše</button>
+  </div>
+  <div class="scroll">
+  <table class="stack">
+    <thead><tr><th>Č.</th><th>Anglicky</th><th>Česky</th><th>Úspěšnost</th><th></th></tr></thead>
+    <tbody id="tb"></tbody>
+  </table>
+  </div>
+  <p class="small" id="cnt"></p>
+  <button class="ghost more" id="more" hidden>Zobrazit další</button>
+</div></section>
+
+<div id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="in"><div class="top"><h3 id="shT"></h3><button class="x" id="shX">Zavřít</button></div><div id="shB"></div></div></div>
+<div class="toast" id="toast"><span id="toastT"></span><button id="undo">Vrátit</button></div>
+
+<script type="application/json" id="data">[
+["be - was/were - been", "být", "", ""],
+["beat - beat - beaten", "bít, tlouct", "", ""],
+["break - broke - broken", "zlomit, rozbit", "", ""],
+["bring - brought - brought", "přinést", "", ""],
+["build - built - built", "stavět", "", ""],
+["buy - bought - bought", "kupovat", "", ""],
+["catch - caught - caught", "chytit", "", ""],
+["choose - chose - chosen", "vybrat si, zvolit", "", ""],
+["come - came - come", "přijít", "", ""],
+["cut - cut - cut", "řezat, stříhat, krájet", "", ""],
+["do - did - done", "dělat, činit, konat", "", ""],
+["drink - drank - drunk", "pít", "", ""],
+["drive - drove - driven", "řídit, jet", "", ""],
+["eat - ate - eaten", "jíst", "", ""],
+["fall - fell - fallen", "padat", "", ""],
+["feel - felt - felt", "cítit, cítit se", "", ""],
+["find - found - found", "najít, nalézt", "", ""],
+["fly - flew - flown", "letět, létat", "", ""],
+["get - got - got (GB) / gotten (USA)", "dostat", "", ""],
+["give - gave - given", "dát", "", ""],
+["go - went - gone", "jít, jet", "", ""],
+["have - had - had", "mít, vlastnit", "", ""],
+["hear - heard - heard", "slyšet", "", ""],
+["hide - hid - hidden", "skrýt, schovávat", "", ""],
+["hit - hit - hit", "zasáhnout, udeřit", "", ""],
+["hold - held - held", "držet (pevně)", "", ""],
+["keep - kept - kept", "uchovávat, udržovat, ponechat", "", ""],
+["learn - learnt/learned - learnt/learned", "učit se", "", ""],
+["leave - left - left", "odjet, opustit", "lív – left – left", ""],
+["arrive - arrived - arrived", "přijet, dorazit", "", ""],
+["lie - lay - lain", "ležet", "", ""],
+["lose - lost - lost", "ztratit", "lu:z – lost – lost", ""],
+["make - made - made", "dělat, vyrobit", "", ""],
+["meet - met - met", "potkat, setkat se", "", ""],
+["pay - paid - paid", "platit", "", ""],
+["put - put - put", "položit", "", ""],
+["read - read - read", "číst", "", ""],
+["ride - rode - ridden", "jezdit (na kole, na koni)", "rajd – reud – ridn", ""],
+["run - ran - run", "běžet", "", ""],
+["say - said - said", "říkat, říct", "", ""],
+["see - saw - seen", "vidět", "", ""],
+["sell - sold - sold", "prodávat", "", ""],
+["send - sent - sent", "posílat, poslat", "", ""],
+["sing - sang - sung", "zpívat", "", ""],
+["sit - sat - sat", "sedět", "", ""],
+["sleep - slept - slept", "spát", "", ""],
+["speak - spoke - spoken", "mluvit", "", ""],
+["spend (on) - spent - spent", "utratit (za), strávit (čas)", "spend", ""],
+["stand - stood - stood", "stát", "", ""],
+["steal - stole - stolen", "krást", "", ""],
+["swim - swam - swum", "plavat", "", ""],
+["take - took - taken", "brat, vzít", "", ""],
+["teach - taught - taught", "vyučovat, učit někoho", "", ""],
+["tell - told - told", "říct (někomu), povědět, vyprávět", "", ""],
+["think - thought - thought", "myslet (si), přemýšlet (o)", "", ""],
+["wake up - woke up - woken up", "probudit se", "", ""],
+["draw - drew - drawn", "kreslit", "", ""],
+["win - won - won", "vyhrát, zvítězit, získat", "vin – van – van", ""],
+["write - wrote - written", "psát, napsat", "", ""],
+["arise - arose - arisen", "vzniknout", "", ""],
+["clear", "jasný", "", ""],
+["hard", "těžký, obtížný", "", ""],
+["easy", "snadný", "", ""],
+["soft", "měkký", "", ""],
+["interesting", "zajímavý", "", ""],
+["fat", "tučný (tlustý)", "", ""],
+["slim", "hubený (štíhlý)", "", ""],
+["sweet", "sladký", "", ""],
+["funny", "zábavný", "", ""],
+["busy", "zaneprázdněný", "", ""],
+["correct", "správný, bezchybný", "", ""],
+["simple", "jednoduchý", "", ""],
+["long", "dlouhý", "", ""],
+["short", "krátký", "", ""],
+["boring", "nudný", "", ""],
+["friendly", "přátelský", "", ""],
+["kind", "srdečný, laskavý", "", ""],
+["nice", "milý (chováním)", "", ""],
+["new", "nový", "", ""],
+["old", "starý", "", ""],
+["hot", "horký", "", ""],
+["cold", "studený, chladný", "", ""],
+["warm", "teplý", "", ""],
+["silly", "hloupý", "", "mírnější než „stupid“"],
+["very good", "velmi dobrý", "", ""],
+["wash - washed - washed", "mýt, umývat", "", ""],
+["brush my teeth - brushed - brushed", "čistit si zuby", "", ""],
+["comb - combed - combed", "česat", "", ""],
+["watch TV - watched - watched", "dívat se na televizi", "", ""],
+["listen to the radio - listened - listened", "poslouchat rádio", "", ""],
+["work on a computer - worked - worked", "pracovat na počítači", "", ""],
+["play football - played - played", "hrát fotbal", "", ""],
+["newspaper", "noviny", "", ""],
+["e-mail", "e-mail", "", ""],
+["wake up (at) - woke up - woken up", "probouzet se (v)", "", ""],
+["get up (at) - got up - got up", "vstávat (v)", "", ""],
+["get dressed - got dressed - got (gotten) dressed", "obléknout se", "", ""],
+["put on (trousers) - put on - put on", "obléknout si (něco, např. kalhoty)", "", ""],
+["take off - took off - taken off", "svléknout si (něco)", "", ""],
+["go to bed - went to bed - gone to bed", "jít spát", "", ""],
+["have breakfast - had breakfast - had breakfast", "snídat", "", ""],
+["make the bed - made the bed - made the bed", "ustlat postel", "", ""],
+["make breakfast - made breakfast - made breakfast", "udělat snídani", "", ""],
+["put down - put down - put down", "položit", "", ""],
+["remember - remembered - remembered", "zapamatovat si", "", ""],
+["call - called - called", "volat", "", ""],
+["finish - finished - finished", "skončit", "", ""],
+["start - started - started", "začít", "", ""],
+["paint - painted - painted", "malovat, natírat", "", ""],
+["clean - cleaned - cleaned", "čistit", "", ""],
+["study - studied - studied", "studovat", "", ""],
+["sometimes", "někdy", "", ""],
+["usually", "obvykle", "", ""],
+["often", "často", "", ""],
+["always", "vždy", "", ""],
+["never", "nikdy", "", ""],
+["favourite (GB), favorite (USA)", "oblíbený", "", ""],
+["in January", "v lednu", "", ""],
+["in February", "v únoru", "", ""],
+["in March", "v březnu", "", ""],
+["in April", "v dubnu", "", ""],
+["in May", "v květnu", "", ""],
+["in June", "v červnu", "", ""],
+["in July", "v červenci", "", ""],
+["in August", "v srpnu", "", ""],
+["in September", "v září", "", ""],
+["in October", "v říjnu", "", ""],
+["in November", "v listopadu", "", ""],
+["in December", "v prosinci", "", ""],
+["in the spring", "na jaře", "", ""],
+["in the summer", "v létě", "", ""],
+["in the fall", "na podzim - USA", "", ""],
+["in the autumn", "na podzim - ANGLIE", "", ""],
+["in the winter", "v zimě", "", ""],
+["on Monday", "v pondělí", "", ""],
+["on Tuesday", "v úterý", "", ""],
+["on Wednesday", "ve středu", "", ""],
+["on Thursday", "ve čtvrtek", "", ""],
+["on Friday", "v pátek", "", ""],
+["on Saturday", "v sobotu", "", ""],
+["on Sunday", "v neděli", "", ""],
+["in the afternoon", "odpoledne", "", ""],
+["on the weekend", "o víkendu", "", ""],
+["yesterday", "včera", "", ""],
+["tomorrow", "zítra", "", ""],
+["today", "dnes", "", ""],
+["tonight", "dnes večer, dnes v noci", "", ""],
+["next week", "příští týden", "", ""],
+["this morning", "dnes ráno", "", ""],
+["this afternoon", "dnes odpoledne", "", ""],
+["this evening", "dnes večer", "", ""],
+["once a day", "jednou denně", "", ""],
+["twice a week", "dvakrát týdně", "", ""],
+["three times a month", "třikrát za měsíc", "", ""],
+["every day", "každý den", "", ""],
+["the whole morning", "celé ráno", "", ""],
+["the whole day", "celý den", "", ""],
+["the whole week", "celý týden", "", ""],
+["from five to six", "od pěti do šesti", "", ""],
+["at this time tomorrow", "zítra v tuto dobu", "", ""],
+["a week ago", "před týdnem", "", ""],
+["at six", "v šest hodin", "", ""],
+["half past seven", "půl osmé", "", "doslova „půl po sedmé“"],
+["a quarter past seven", "čtvrt na osm", "", "doslova „čtvrt po sedmé“"],
+["stand up - stood up - stood up", "postavit se", "", ""],
+["sit down - sat down - sat down", "posadit se", "", ""],
+["look (at) - looked (at) - looked (at)", "podívat se (na)", "", ""],
+["move - moved - moved", "pohybovat se", "", ""],
+["stay - stayed - stayed", "zůstat", "", ""],
+["bath", "vana", "", ""],
+["shower", "sprcha", "", ""],
+["mirror", "zrcadlo", "", ""],
+["basin", "umývadlo", "", ""],
+["shelf, shelves", "polička, poličky", "", ""],
+["basket", "koš na prádlo", "", ""],
+["scissors", "nůžky", "", "nepočitatelné; sloveso v množném čísle (are)"],
+["cup", "kelímek, šálek", "", ""],
+["tap", "kohoutek", "", ""],
+["hot water", "horká voda", "", "nepočitatelné"],
+["cold water", "studená voda", "", "nepočitatelné"],
+["hair dryer", "fén", "", ""],
+["switch", "vypínač", "", ""],
+["washing machine", "pračka", "", ""],
+["laundry", "prádlo", "", "nepočitatelné"],
+["first", "první", "", ""],
+["second", "druhý", "", ""],
+["third", "třetí", "", ""],
+["fourth", "čtvrtý", "", ""],
+["fifth", "pátý", "", ""],
+["sixth", "šestý", "", ""],
+["seventh", "sedmý", "", ""],
+["once", "jednou", "", ""],
+["twice", "dvakrát", "", ""],
+["three times", "třikrát", "", ""],
+["ten times", "desetkrát", "", ""],
+["one hundred twenty-one thousand one hundred thirty-two", "121 132", "", ""],
+["five hundred seventy-four", "574", "", ""],
+["one million five hundred twenty-three thousand four hundred fifty-six", "1 523 456", "", ""],
+["seven thousand three hundred sixty-nine", "7 369", "", ""],
+["towel", "ručník", "", ""],
+["teaspoon", "lžička", "", ""],
+["fridge", "lednička", "", ""],
+["freezer", "mrazák", "", ""],
+["dishwasher", "myčka nádobí", "", ""],
+["oven", "trouba", "", ""],
+["pan", "pánev", "", ""],
+["sink", "dřez", "", ""],
+["kettle", "konvice", "", ""],
+["dish, dishes", "nádobí", "", ""],
+["dish towel", "útěrka", "", ""],
+["knife, knives", "nůž, nože", "", ""],
+["fork", "vidlička", "", ""],
+["spoon", "lžíce", "", ""],
+["cutlery", "příbor", "", "nepočitatelné; sloveso v jednotném čísle (is)"],
+["plate", "talíř", "", ""],
+["glass", "sklenice", "", ""],
+["stove", "sporák", "", ""],
+["microwave", "mikrovlná trouba", "", ""],
+["cookbook", "kuchařka (kniha)", "", ""],
+["cutting board", "prkénko na krájení", "", ""],
+["dustbin", "odpadkový koš", "", ""],
+["saucepan", "hrnec", "", ""],
+["cupboard", "skříň na nádobí", "", ""],
+["spice", "koření", "", ""],
+["mug", "velký hrníček", "", ""],
+["bed", "postel", "", ""],
+["curtain", "závěs", "", ""],
+["lamp", "lampa", "", ""],
+["alarm clock", "budík", "", ""],
+["blanket", "deka, přikrývka", "", ""],
+["pillow", "polštář", "", ""],
+["closet", "šatní skříň", "", ""],
+["double bed", "dvojpostel", "", ""],
+["single bed", "jednopostel", "", ""],
+["chest of drawers", "prádelník, komoda", "", ""],
+["sheet", "prostěradlo", "", ""],
+["cover", "povlak", "", ""],
+["dream", "sen", "", ""],
+["vase", "váza", "", ""],
+["rug", "běhounek, kobereček u postele", "", ""],
+["pyjamas (GB), pajamas (USA)", "pyžamo", "", ""],
+["nightmare", "noční můra", "", ""],
+["central heating", "ústřední topení", "", "nepočitatelné"],
+["ice", "led", "", "nepočitatelné"],
+["rain", "déšť", "", "nepočitatelné"],
+["snow", "sníh", "", "nepočitatelné"],
+["mud", "bláto", "", "nepočitatelné"],
+["fog", "mlha", "", "nepočitatelné"],
+["air (in the air)", "vzduch (ve vzduchu)", "", "nepočitatelné"],
+["(the) sun", "slunce", "", ""],
+["cloud", "mrak", "", ""],
+["wind", "vítr", "", ""],
+["storm", "bouře", "", ""],
+["sky (in the sky)", "nebe, obloha", "", ""],
+["the weather forecast", "předpověď počasí", "", ""],
+["(be) freezing", "mrazivo", "", ""],
+["(be) dry", "sucho", "", ""],
+["(be) clear", "jasno", "", ""],
+["(be) warm", "teplo", "", ""],
+["(be) cold", "chladno", "", ""],
+["(be) hot", "horko", "", ""],
+["wide", "široký", "", ""],
+["narrow", "úzký", "", ""],
+["ugly", "ošklivý", "agly", ""],
+["noisy", "hlasitý", "", ""],
+["quiet", "tichý", "", ""],
+["sharp", "ostrý", "", ""],
+["important", "důležitý", "", ""],
+["tall", "vysoký (vzrůstem)", "", ""],
+["high", "vysoký - u neživých věcí", "", ""],
+["near", "blízký", "", ""],
+["high, higher, the highest", "vysoký, vyšší, nejvyšší", "", ""],
+["strong, stronger, the strongest", "silný, silnější, nejsilnější", "", ""],
+["big, bigger, the biggest", "velký, větší, největší", "", ""],
+["easy, easier, the easiest", "jednoduchý, jednodušší, nejjednodušší", "", ""],
+["good, better, the best", "dobrý, lepší, nejlepší", "", ""],
+["bad, worse, the worst", "špatný, horší, nejhorší", "", ""],
+["beautiful, more beautiful, the most beautiful", "krásný, krásnější, nejkrásnější", "", ""],
+["difficult, more difficult, the most difficult", "obtížný, obtížnější, nejobtížnější", "", ""],
+["sad, sadder, the saddest", "smutný, smutnější, nejsmutnější", "", ""],
+["fall down - fell down - fallen down", "upadnout, spadnout", "", ""],
+["look for", "hledat", "", ""],
+["pizza", "pizza", "", ""],
+["pie", "koláč", "", ""],
+["cake", "dort, zákusek", "", ""],
+["chips", "hranolky (GB), bramborové lupínky (USA)", "", ""],
+["hot dog", "párek v rohlíku", "", ""],
+["chewing gum", "žvýkačka", "", "nepočitatelné; sloveso v jednotném čísle (is)"],
+["cookie", "sušenka", "", ""],
+["ice cream", "zmrzlina", "", ""],
+["ketchup", "ketchup", "", "nepočitatelné"],
+["chocolate", "čokoláda", "", ""],
+["hamburger", "hamburger", "", ""],
+["French fries", "hranolky", "", ""],
+["nut(s)", "oříšek (oříšky)", "", ""],
+["candy", "bonbon", "", "v USA obecně sladkosti"],
+["be thirsty", "mít žízeň", "", ""],
+["be hungry", "mít hlad", "", ""],
+["expensive", "drahý", "", ""],
+["cheap", "levný", "", ""],
+["change, small money", "drobné (peníze)", "", "nepočitatelné"],
+["crown", "koruna", "", ""],
+["heller", "halíř", "", ""],
+["dollar", "dolar", "", ""],
+["pound", "libra", "", ""],
+["euro", "euro", "", ""],
+["coin", "mince", "", ""],
+["note", "bankovka, poznámka", "", ""],
+["England, English", "Anglie, anglický", "", ""],
+["Germany, German", "Německo, německý", "", ""],
+["Hungary, Hungarian", "Maďarsko, maďarský", "", ""],
+["France, French", "Francie, francouzský", "", ""],
+["Austria, Austrian", "Rakousko, rakouský", "", ""],
+["China, Chinese", "Čína, čínský", "", ""],
+["Japan, Japanese", "Japonsko, japonský", "", ""],
+["Croatia, Croatian", "Chorvatsko, chorvatský", "", ""],
+["Italy, Italian", "Itálie, italský", "", ""],
+["Spain, Spanish", "Španělsko, španělský", "", ""],
+["Poland, Polish", "Polsko, polský", "", ""],
+["Russia, Russian", "Rusko, ruský", "", ""],
+["Slovakia, Slovak", "Slovensko, slovenský", "", ""],
+["the Czech Republic", "Česká republika", "", ""],
+["the USA", "USA", "", ""],
+["Europe, European", "Evropa, evropský", "", ""],
+["only", "pouze", "", ""],
+["about", "asi, přibližně", "", ""],
+["for", "pro", "", ""],
+["nobody", "nikdo", "", ""],
+["nothing", "nic", "", ""],
+["snake", "had", "", ""],
+["dolphin", "delfín", "", ""],
+["tiger", "tygr", "", ""],
+["squirrel", "veverka", "", ""],
+["lion", "lev", "", ""],
+["penguin", "tučňák", "", ""],
+["cat", "kočka", "", ""],
+["camel", "velbloud", "", ""],
+["monkey", "opice", "", ""],
+["turtle", "želva", "", ""],
+["goat", "koza", "", ""],
+["mouse", "myš", "", ""],
+["mice", "myši", "", ""],
+["cow", "kráva", "", ""],
+["donkey", "osel", "", ""],
+["giraffe", "žirafa", "", ""],
+["bear", "medvěd", "", ""],
+["chicken", "kuře, kuřecí (maso)", "", "jako maso nepočitatelné"],
+["sheep", "ovce", "", ""],
+["pig", "prase", "", ""],
+["curious", "zvědavý", "", ""],
+["OK", "v pořádku, dobrý", "", ""],
+["alright", "v pořádku, dobrý", "", ""],
+["free", "volný", "", ""],
+["amazing", "úžasný", "", ""],
+["fluent", "plynulý", "", ""],
+["terrible", "hrozný", "", ""],
+["true", "pravdivý", "", ""],
+["hard-working", "pracovitý, pilný", "", ""],
+["great", "skvělý", "", ""],
+["quite good", "docela dobrý", "", ""],
+["not so bad", "ne tak špatný", "", ""],
+["chest", "hrudník", "", ""],
+["waist", "pás", "", ""],
+["elbow", "loket", "", ""],
+["foot, feet", "chodidlo, noha (od kotníku dolů); stopa (délková míra)", "", "délková míra"],
+["shoulder", "rameno", "", ""],
+["brain", "mozek", "", ""],
+["ankle", "kotník", "", ""],
+["toe", "prst na noze", "", ""],
+["finger", "prst na ruce", "", ""],
+["thumb", "palec (na ruce)", "", ""],
+["index finger, pointer", "ukazováček", "", ""],
+["middle finger", "prostředníček", "", ""],
+["ring finger", "prsteníček", "", ""],
+["little finger, pinkie", "malíček", "", ""],
+["lip", "ret", "", ""],
+["player", "hráč", "", ""],
+["team", "mužstvo", "", ""],
+["coach", "trenér", "", ""],
+["match", "zápas", "", ""],
+["point", "bod, desetinná čárka", "", "3,4 = three point four"],
+["goal", "gól", "", ""],
+["stadium", "stadion", "", ""],
+["(do) sports", "sportovat, dělat sport", "", ""],
+["(motor) bike", "motorka", "", ""],
+["bicycle", "jízdní kolo", "", ""],
+["game", "hra", "", ""],
+["football", "fotbal", "", "nepočitatelné"],
+["ice hockey", "lední hokej", "", "nepočitatelné"],
+["aerobics", "aerobik", "", "nepočitatelné"],
+["volleyball", "volejbal", "", "nepočitatelné"],
+["squash", "squash", "", "nepočitatelné"],
+["tennis", "tenis", "", "nepočitatelné"],
+["basketball", "košíková", "", "nepočitatelné"],
+["swimming", "plavání", "", "nepočitatelné"],
+["skiing", "lyžování", "", "nepočitatelné"],
+["jogging", "běhání (kondiční)", "", "nepočitatelné"],
+["cycling", "cyklistika", "", "nepočitatelné"],
+["fishing", "rybaření", "", "nepočitatelné"],
+["skating", "bruslení", "", "nepočitatelné"],
+["neighbor", "soused", "", ""],
+["classmate", "spolužák", "", ""],
+["lover", "milenec, milenka", "", ""],
+["boss", "šéf", "", ""],
+["colleague", "kolega", "", ""],
+["lady", "dáma", "", ""],
+["gentleman", "džentlemen", "", ""],
+["foreigner", "cizinec (příslušník jiného státu)", "", ""],
+["stranger", "cizí člověk", "", ""],
+["dad", "táta", "", ""],
+["mum", "máma", "", ""],
+["grandpa", "děda", "", ""],
+["grandma", "babička", "", ""],
+["enemy", "nepřítel", "", ""],
+["father-in-law", "tchán", "", ""],
+["mother-in-law", "tchýně", "", ""],
+["nephew", "synovec", "", ""],
+["niece", "neteř", "", ""],
+["wait (for) - waited - waited", "čekat (na)", "", ""],
+["laugh - laughed - laughed", "chechtat se", "", ""],
+["look after - looked after - looked after", "pečovat, starat se", "", ""],
+["worry (about) - worried - worried", "dělat si starosti, obávat se (o)", "", ""],
+["invite (somebody to somewhere) - invited - invited", "pozvat (někoho někam)", "", ""],
+["ask somebody about something - asked - asked", "zeptat se někoho na něco", "", ""],
+["ask somebody for something - asked - asked", "požádat někoho o něco", "", ""],
+["give something to somebody - gave - given", "dát něco někomu", "", ""],
+["give somebody something - gave - given", "dát někomu něco", "", ""],
+["give up - gave up - given up", "vzdát (se), přestat (s něčím)", "", "He gave up smoking. = Přestal kouřit."],
+["reserve", "rezervovat", "", ""],
+["book", "zamluvit", "", ""],
+["offer", "nabídnout", "", ""],
+["order", "objednat", "", ""],
+["serve", "obsluhovat, obsloužit", "", ""],
+["recommend", "doporučit", "", ""],
+["prefer", "dávat přednost", "", ""],
+["tasty", "chutný", "", ""],
+["cuisine", "kuchyně (národní)", "", "nepočitatelné"],
+["menu", "menu", "", ""],
+["main course", "hlavní chod", "", ""],
+["side dish", "příloha", "", ""],
+["starter", "předkrm", "", ""],
+["salad", "salát", "", ""],
+["dessert", "zákusek, moučník", "", ""],
+["meal", "jídlo, chod (pokrm)", "", ""],
+["spicy", "kořeněný", "", ""],
+["tip (leave a tip)", "spropitné", "", ""],
+["soft drink", "nealkoholický nápoj", "", ""],
+["hard drink", "tvrdý alkohol, destilát", "", ""],
+["beef", "hovězí", "", "nepočitatelné"],
+["pork", "vepřové", "", "nepočitatelné"],
+["score - scored - scored", "skórovat, dát gól", "", ""],
+["compete - competed - competed", "soutěžit", "", ""],
+["believe - believed - believed", "věřit", "", ""],
+["change - changed - changed", "změnit", "", ""],
+["try - tried - tried", "zkusit", "", ""],
+["hill", "kopec", "", ""],
+["river", "řeka", "", ""],
+["forest", "les", "", ""],
+["stone", "kámen", "", ""],
+["rock", "skála", "", ""],
+["lake", "jezero", "", ""],
+["park", "park", "", ""],
+["nature", "příroda", "", ""],
+["inside", "uvnitř (něčeho)", "", ""],
+["outside", "venku, vně (něčeho)", "", ""],
+["start a fire", "zapálit oheň", "", ""],
+["go fishing, swimming…", "jít rybařit, plavat…", "", ""],
+["in the country", "v přírodě, na venkově", "", ""],
+["love", "milovat", "", ""],
+["like", "mít rád", "", ""],
+["dislike", "nemít rád", "", ""],
+["hate", "nenávidět", "", ""],
+["city", "větší město", "", ""],
+["road", "cesta, silnice", "", ""],
+["bridge", "most", "", ""],
+["bus", "autobus", "", ""],
+["corner", "roh", "", ""],
+["building", "budova", "", ""],
+["square (in the square)", "náměstí", "", ""],
+["ticket", "lístek", "", ""],
+["traffic lights", "semafor", "", ""],
+["parking", "parkoviště", "", ""],
+["railway station", "nádraží", "", ""],
+["crossing", "přechod, křižovatka", "", ""],
+["change (from a tram to a bus)", "přestoupit", "", ""],
+["pass - passed - passed", "minout, projít (kolem)", "", ""],
+["get on (a bus)", "nastoupit (do autobusu)", "", ""],
+["get off (a bus)", "vystoupit (z autobusu)", "", ""],
+["cross", "přejít", "", ""],
+["go by car", "jet autem", "", ""],
+["take a taxi", "vzít si taxi", "", ""],
+["turn left", "zahnout doleva", "", ""],
+["turn right", "zahnout doprava", "", ""],
+["bus stop", "zastávka autobusu", "", ""],
+["centre (GB), center (USA)", "centrum", "", ""],
+["block of flats", "panelák, bytovka", "", ""],
+["in front of", "před (něčím)", "", ""],
+["above", "nad", "", ""],
+["under", "pod", "", ""],
+["at the station", "na nádraží (nebo v jeho okolí)", "", ""],
+["at the bus stop", "na autobusové zastávce (nebo v jejím okolí)", "", ""],
+["at the corner", "na rohu (nebo v jeho okolí)", "", ""],
+["at the cottage", "na chatě (nebo v jejím okolí)", "", ""],
+["at the airport", "na letišti (nebo v jeho okolí)", "", ""],
+["behind", "vzadu, za", "", ""],
+["straight", "rovně", "", ""],
+["necessary", "nutný", "", ""],
+["wrong", "špatný, chybný", "", ""],
+["impossible", "nemožný", "", "lidé i věci"],
+["reasonable", "rozumný", "", ""],
+["dangerous", "nebezpečný", "", ""],
+["brave", "statečný", "", ""],
+["possible", "možný, uskutečnitelný", "", ""],
+["right", "správný", "", "o věcech, ne o lidech"],
+["health", "zdraví", "", ""],
+["healthy", "zdravý", "", ""],
+["nurse", "zdravotní sestra", "", ""],
+["dentist", "zubař", "", ""],
+["patient", "pacient; trpělivý", "", ""],
+["fever", "horečka", "", "nepočitatelné"],
+["pain", "bolest", "", ""],
+["be ill", "být nemocný (vážně)", "", ""],
+["be sick", "být nemocný (lehce)", "", ""],
+["flu", "chřipka", "", ""],
+["blood", "krev", "", "nepočitatelné"],
+["medicine", "lék", "", ""],
+["bandage", "obvaz", "", ""],
+["illness", "nemoc (vážná)", "", ""],
+["check-up", "kontrola", "", ""],
+["temperature", "teplota", "", "nepočitatelné"],
+["broken", "zlomený", "", ""],
+["injection", "injekce", "", ""],
+["prescription", "recept", "", ""],
+["drugstore", "drogerie, lékárna (USA)", "", ""],
+["stomachache", "bolest břicha", "", ""],
+["headache", "bolest hlavy", "", ""],
+["injure", "zranit", "", ""],
+["waiting room", "čekárna", "", ""],
+["clothes", "oblečení", "", ""],
+["hat", "klobouk", "", ""],
+["tie", "kravata", "", ""],
+["sunglasses", "sluneční brýle", "", ""],
+["jeans", "džíny", "", "sloveso v množném čísle (are)"],
+["gloves", "rukavice", "", ""],
+["sneakers", "tenisky, kecky", "", ""],
+["umbrella", "deštník", "", ""],
+["underwear", "spodní prádlo", "", "nepočitatelné"],
+["dress", "(dámské) šaty", "", ""],
+["suit", "oblek", "", "pánský i dámský"],
+["button", "knoflík", "", ""],
+["pocket", "kapsa", "", ""],
+["top", "tílko, top", "", ""],
+["scarf", "šátek, šála", "", ""],
+["goods", "zboží", "", "sloveso v množném čísle (are)"],
+["wear - wore - worn", "nosit (oblečení)", "", ""],
+["try on", "zkusit si (oblečení)", "", ""],
+["price", "cena", "", ""],
+["receipt", "účtenka", "", ""],
+["customer", "zákazník", "", ""],
+["guarantee (on)", "záruka (na)", "", ""],
+["pay in cash", "platit v hotovosti", "", ""],
+["pay by card", "platit kartou", "", ""],
+["discount (on)", "sleva (na)", "", "at a discount = ve slevě"],
+["medium size", "střední velikost", "", ""],
+["grass", "tráva", "", "nepočitatelné"],
+["balcony", "balkon", "", ""],
+["bench, benches", "lavička, lavičky", "", ""],
+["chimney", "komín", "", ""],
+["garage", "garáž", "", ""],
+["bush", "křoví", "", ""],
+["gate", "brána", "", ""],
+["fence", "plot", "", ""],
+["hedge", "živý plot", "", ""],
+["tool", "nástroj", "", ""],
+["tools", "nástroje", "", ""],
+["mailbox", "poštovní schránka", "", ""],
+["flower bed", "květinový záhon", "", ""],
+["vegetable bed", "zeleninový záhon", "", ""],
+["sidewalk", "chodník (USA)", "", "v GB: pavement"],
+["TV antenna", "televizní anténa", "", ""],
+["lawnmower", "sekačka na trávu", "", ""],
+["street (in/on the street)", "ulice", "", ""],
+["that's why", "proto", "", ""],
+["all", "všichni, všechno", "", ""],
+["every", "každý", "", ""],
+["everything", "všechno", "", "sloveso v jednotném čísle (is)"],
+["no", "žádný", "", ""],
+["than", "než", "", ""],
+["then", "potom", "", ""],
+["hotel (in, at)", "hotel", "", ""],
+["reception", "recepce", "risepšn", ""],
+["guest", "host", "gest", ""],
+["bed and breakfast", "ubytování se snídaní", "", ""],
+["service", "služba", "", ""],
+["staff", "personál, zaměstnanci", "stef", ""],
+["cleaning lady", "pokojská, uklízečka", "", ""],
+["accommodation", "ubytování", "ekomodejšn", ""],
+["holiday (on holiday)", "dovolená, prázdniny; svátek", "", ""],
+["view (of)", "výhled (na); názor, hledisko", "vju", ""],
+["hotel manager", "ředitel hotelu", "", ""],
+["floor (on the 2nd floor)", "poschodí", "", ""],
+["luggage", "zavazadla", "lagidž", ""],
+["in advance", "předem, dopředu", "edváns", ""],
+["check in (at a hotel)", "zapsat se do hotelu", "ček in", ""],
+["check out (of a hotel)", "odhlásit se z hotelu", "", ""],
+["single room", "jednolůžkový pokoj", "", ""],
+["double room", "dvoulůžkový pokoj", "", ""],
+["available", "volný, k dispozici", "", ""],
+["occupied", "obsazený", "okjupajd", ""],
+["elevator", "výtah", "elevejtr", ""],
+["passport", "pas", "", ""],
+["stay", "pobyt", "stej", ""],
+["accountant", "účetní", "", ""],
+["lawyer", "právník", "", ""],
+["employer", "zaměstnavatel", "", ""],
+["employee", "zaměstnanec", "", ""],
+["owner", "vlastník, majitel", "", ""],
+["journalist", "novinář", "", ""],
+["designer", "návrhář", "", ""],
+["computer programmer", "programátor", "", ""],
+["politician", "politik", "", ""],
+["soldier", "voják", "", ""],
+["electrician", "elektrikář", "", ""],
+["clerk", "úředník", "", ""],
+["engineer", "inženýr", "", ""],
+["artist", "umělec", "", ""],
+["actor", "herec", "", ""],
+["actress", "herečka", "", ""],
+["actresses", "herečky", "", ""],
+["unemployed", "nezaměstnaný", "", ""],
+["self-employed", "osoba samostatně výdělečně činná, podnikající", "", ""],
+["professional", "profesionál, profesionální", "", ""],
+["profession", "profese, povolání", "", ""],
+["work as a/an", "pracovat jako", "", ""],
+["happen (to)", "stát se (někomu)", "", ""],
+["mention", "zmínit se", "", ""],
+["produce", "vyrábět, produkovat", "", ""],
+["lie (to) - lied - lied", "lhát (někomu)", "", "pozor: lie - lay - lain = ležet"],
+["improve", "vylepšit, zlepšit", "", ""],
+["die", "zemřít", "", ""],
+["carry", "nést (v ruce)", "", ""],
+["add", "přidat (něco k něčemu)", "", ""],
+["destroy", "zničit", "", ""],
+["the Earth", "Země, zeměkoule", "", ""],
+["world", "svět", "", ""],
+["continent", "světadíl", "", ""],
+["capital (of the Czech Republic)", "hlavní město", "", ""],
+["rain forest", "deštný prales", "", ""],
+["island", "ostrov", "", ""],
+["planet", "planeta", "", ""],
+["wood", "les (menší)", "", ""],
+["ocean", "oceán", "", ""],
+["sea", "moře", "", ""],
+["creek", "potůček", "", ""],
+["valley", "údolí", "", ""],
+["desert", "poušť", "", ""],
+["rocks", "skály", "", ""],
+["wild", "divoký", "", ""],
+["flood", "povodeň", "", ""],
+["skyscraper", "mrakodrap", "", ""],
+["north", "sever", "", ""],
+["south", "jih", "", ""],
+["east", "východ", "", ""],
+["west", "západ", "", ""],
+["in the south", "na jihu", "", ""],
+["go west", "jít na západ", "", ""],
+["generous", "štědrý", "", ""],
+["cheerful", "veselý", "", ""],
+["shy", "nesmělý", "", ""],
+["reliable", "spolehlivý (lidé i věci)", "", ""],
+["cool", "skvělý, bezvadný", "", ""],
+["strict", "přísný", "", ""],
+["selfish", "sobecký", "", ""],
+["naughty", "neposlušný, zlobivý", "", ""],
+["scared", "bojácný", "", ""],
+["uncomfortable", "nepohodlný", "", ""],
+["cute", "roztomilý", "", ""],
+["lazy", "líný", "", ""],
+["smart", "chytrý", "", ""],
+["proud (of)", "pyšný (na)", "", ""],
+["be angry (with)", "zlobit se (na)", "", ""],
+["be worried (about)", "mít starost (o), dělat si starosti", "", ""],
+["be glad", "být potěšen", "", ""],
+["camp", "tábor; tábořit", "", ""],
+["campfire", "táborák", "", ""],
+["trip (go on a trip)", "výlet", "", ""],
+["go on a trip", "jet na výlet", "", ""],
+["hike", "túra (pěší)", "", ""],
+["go hiking", "jít na túru", "", ""],
+["hitchhike", "stopovat", "", ""],
+["climb", "lézt, šplhat", "", ""],
+["play cards", "hrát karty", "", ""],
+["play the guitar", "hrát na kytaru", "", ""],
+["have a barbecue", "grilovat", "", ""],
+["grill", "gril", "", ""],
+["put up the tent", "postavit stan", "", ""],
+["backpack", "batoh", "", ""],
+["sleeping bag", "spacák", "", ""],
+["boat", "člun", "", ""],
+["canoe", "kánoe", "", ""],
+["ride a horse", "jezdit na koni", "", ""],
+["ride a bicycle", "jezdit na kole", "", ""],
+["in the open air", "pod širákem", "", ""],
+["attend (school)", "navštěvovat (školu)", "", ""],
+["nursery", "školka", "", ""],
+["primary school", "základní škola (první stupeň)", "", ""],
+["secondary school", "střední škola (GB); druhý stupeň ZŠ (USA)", "", ""],
+["high school", "střední škola (USA)", "", ""],
+["college", "vysoká škola; vyšší odborná škola", "", ""],
+["university", "univerzita", "", ""],
+["take an exam", "skládat zkoušku", "", ""],
+["pass an exam", "udělat zkoušku", "", ""],
+["fail an exam", "neudělat zkoušku", "", ""],
+["mark", "známka", "", ""],
+["education", "vzdělání", "", ""],
+["grade", "třída, ročník; známka (USA)", "", ""],
+["year", "ročník", "", ""],
+["leaving examination", "maturita, závěrečná zkouška", "", ""],
+["certificate", "osvědčení", "", ""],
+["subject", "předmět (učební)", "", ""],
+["knowledge", "znalosti", "", ""],
+["art", "výtvarná výchova", "", ""],
+["biology", "biologie", "", ""],
+["chemistry", "chemie", "", ""],
+["physics", "fyzika", "", ""],
+["psychology", "psychologie", "", ""],
+["history", "dějepis", "", ""],
+["math (USA), maths (GB)", "matematika", "", ""],
+["PE", "tělocvik", "", "PE = physical education"],
+["geography", "zeměpis", "", ""],
+["science", "věda", "", ""],
+["ask (about)", "zeptat se (na)", "", ""],
+["take care (of)", "starat se, pečovat o", "", ""],
+["look forward to", "těšit se (na)", "", ""],
+["turn on", "zapnout", "", ""],
+["turn off", "vypnout", "", ""],
+["break down", "porouchat se, rozbít se", "", "jen u strojů a zařízení"],
+["look up (a word)", "vyhledat (ve slovníku)", "", ""],
+["find out - found out - found out", "zjistit", "", ""],
+["think (of)", "myslet (na), přemýšlet (o)", "", ""],
+["at the post office", "na poště", "", ""],
+["envelope", "obálka", "", ""],
+["postcard", "pohlednice", "", ""],
+["letter", "dopis", "", ""],
+["mailman", "pošťák", "", ""],
+["deliver", "doručit", "", ""],
+["counter", "přepážka", "", ""],
+["stamp", "poštovní známka; razítko", "", ""],
+["parcel", "balík", "", ""],
+["abroad", "do ciziny, v cizině", "", ""],
+["registered letter", "doporučený dopis", "", ""],
+["line", "fronta (USA)", "", "v GB: queue"],
+["fill in", "vyplnit", "", ""],
+["zip code (USA), postcode (GB)", "PSČ", "", ""],
+["copy machine", "kopírka", "", ""],
+["reply", "odpovědět", "", ""],
+["save", "uložit, ušetřit", "sejv", ""],
+["delete", "vymazat", "", ""],
+["file", "soubor", "", ""],
+["folder", "složka, adresář", "", ""],
+["printer", "tiskárna", "", ""],
+["describe", "popsat", "diskrajb", ""],
+["pretty", "hezká, hezký", "prity", "jen o ženách, dětech a věcech"],
+["handsome", "pohledný (muž)", "hendsm", ""],
+["good-looking", "pohledný, pohledná", "", ""],
+["gorgeous", "nádherný, překrásný", "górdžs", ""],
+["skinny", "vychrtlý", "", ""],
+["bald", "plešatý", "", ""],
+["overweight", "s nadváhou", "", "zdvořilé označení"],
+["pale", "bledý", "pejl", "obličej, kůže"],
+["skin", "kůže", "", ""],
+["hairy", "chlupatý", "", ""],
+["wavy", "vlnitý", "", ""],
+["curly", "kudrnatý", "", ""],
+["blonde", "blonďatý, blond", "", ""],
+["sexy", "sexy", "", ""],
+["freckle", "piha", "", ""],
+["look + přídavné jméno", "vypadat (nějak)", "", "např. You look tired."],
+["look like", "vypadat jako", "", ""],
+["throw - threw - thrown", "hodit, vrhnout", "", ""],
+["measurement", "měření", "", ""],
+["distance", "vzdálenost, odstup", "", ""],
+["size", "velikost", "", ""],
+["weight", "váha", "", ""],
+["area", "plocha", "", ""],
+["large", "velký, rozlehlý", "", ""],
+["weigh", "vážit", "", ""],
+["measure", "měřit", "", ""],
+["meter", "měřič, měřidlo", "", "např. elektroměr, plynoměr; v USA také metr"],
+["deep", "hluboký", "", ""],
+["tape measure", "svinovací metr, pásmo", "", ""],
+["centimetre (GB), centimeter (USA)", "centimetr", "", ""],
+["kilometre (GB), kilometer (USA)", "kilometr", "", ""],
+["ton", "tuna", "", ""],
+["kilogram", "kilogram", "", ""],
+["mile", "míle", "", ""],
+["heavy", "těžký", "", ""],
+["square metre", "metr čtvereční", "", ""],
+["currency", "měna", "karensi", "nepočitatelné"],
+["salary", "plat, mzda", "saleri", ""],
+["waste", "plýtvat", "wejst", ""],
+["own", "vlastnit", "", ""],
+["account number", "číslo účtu", "ekaunt nambr", ""],
+["earn", "vydělávat", "", ""],
+["lend - lent - lent", "půjčit (někomu něco)", "lend", ""],
+["bank account", "bankovní účet", "benk ekaunt", ""],
+["pay by cheque (GB), pay by check (USA)", "platit šekem", "", ""],
+["enough", "dost, dostatečný", "", ""],
+["be in debt", "být zadlužený", "bi in det", "nepočitatelné"],
+["communication", "komunikace", "", "nepočitatelné"],
+["phone", "telefon", "", ""],
+["fax machine", "fax", "", ""],
+["answering machine", "záznamník", "", ""],
+["mobile phone", "mobilní telefon", "", ""],
+["receiver", "sluchátko (telefonní)", "", ""],
+["ring", "zvonit", "", ""],
+["hold on", "vydržet (na telefonu)", "", ""],
+["operator", "operátor", "", ""],
+["leave a message", "zanechat vzkaz", "", ""],
+["take a message", "vzít vzkaz", "", ""],
+["answer the phone", "zvednout telefon", "", ""],
+["get through", "dovolat se", "", ""],
+["hang up - hung up - hung up", "zavěsit", "", ""],
+["again", "znovu", "", ""],
+["text message", "textová zpráva", "", ""],
+["phone charge", "poplatek za telefon, telefonní poplatek", "", "nepočitatelné"],
+["make a phone call", "zavolat (si)", "", ""],
+["at the beginning of", "na začátku (něčeho)", "", ""],
+["at the end of", "na konci (něčeho)", "", ""],
+["at the bottom of", "na dně, vespod (něčeho)", "", ""],
+["on top of", "na vrcholu, navrchu (něčeho)", "", ""],
+["in the middle of", "uprostřed (něčeho)", "", ""],
+["in the back of", "vzadu (v něčem)", "", ""],
+["by", "u, vedle", "", ""],
+["close to", "blízko (něčeho)", "", ""],
+["near to", "blízko, nedaleko", "", ""],
+["opposite", "naproti, opak, opačný", "", ""],
+["before", "před", "", "většinou časově"],
+["between (me and you)", "mezi (mnou a tebou)", "", ""],
+["on the side", "na straně", "", ""],
+["mine", "můj (samotné)", "", ""],
+["yours", "tvůj (samotné)", "", ""],
+["his", "jeho (samotné)", "", ""],
+["hers", "její (samotné)", "", ""],
+["ours", "náš (samotné)", "", ""],
+["theirs", "jejich (samotné)", "", ""],
+["heel", "pata", "", ""],
+["nail", "nehet", "", ""],
+["joint", "kloub", "", ""],
+["thigh", "stehno", "", ""],
+["calf, calves", "lýtko, lýtka", "", ""],
+["breast(s)", "prsa, ňadra", "", ""],
+["hairs", "chlupy", "", ""],
+["side", "bok (těla)", "", ""],
+["guts", "střeva", "", ""],
+["kidney(s)", "ledvina (ledviny)", "", ""],
+["spine", "páteř", "spajn", ""],
+["liver", "játra", "", ""],
+["heart", "srdce", "", ""],
+["lungs", "plíce", "", ""],
+["tongue", "jazyk", "", ""],
+["another", "další, jiný", "", ""],
+["the other", "ten druhý, další (v pořadí)", "", ""],
+["have something to do", "mít něco na práci", "", ""],
+["have something to eat", "dát si něco k jídlu", "", ""],
+["have lunch", "obědvat, dát si oběd", "", ""],
+["have a cup of coffee", "dát si šálek kávy", "", ""],
+["have a cigarette", "dát si cigaretu", "", ""],
+["have a party", "mít oslavu, pořádat párty", "", ""],
+["have a meeting", "mít schůzku, poradu", "", "s přáteli, v práci"],
+["have a competition", "mít soutěž", "", ""],
+["have a lesson", "mít hodinu (vyučování)", "", ""],
+["have an exam", "mít zkoušku", "", ""],
+["have an appointment", "mít schůzku (domluvenou)", "", "např. u lékaře; formálnější, přesný čas"],
+["have a shower", "osprchovat se, dát si sprchu", "", ""],
+["have a drink", "dát si (něco k pití)", "", ""],
+["have a chat", "popovídat si", "", ""],
+["have a look", "podívat se", "", ""],
+["have a rest", "odpočinout si", "", ""],
+["have a nice time", "mít se hezky, užít si", "", ""],
+["have fun", "bavit se", "", ""],
+["have an argument", "hádat se", "", ""],
+["have a word (with)", "promluvit si (s někým)", "", "často s výtkou"],
+["have a nap", "zdřímnout si", "", ""],
+["ambitious", "ambiciózní", "", ""],
+["self-confident", "sebevědomý", "", ""],
+["easy-going", "pohodový, bezproblémový", "", ""],
+["sensitive", "citlivý", "", ""],
+["intelligent", "inteligentní", "", ""],
+["honest", "upřímný, čestný", "", ""],
+["conceited", "nafoukaný", "", ""],
+["look smart", "vypadat elegantně", "", ""],
+["miserable", "nešťastný, mizerný", "", ""],
+["moody", "náladový", "", ""],
+["nervous", "nervózní", "", ""],
+["stubborn", "tvrdohlavý", "", ""],
+["cheeky", "drzý", "", ""],
+["a bottle (of beer, milk, coke...)", "láhev (piva, mléka, coly)", "", ""],
+["a bag (of chips, crisps)", "sáček (hranolků, lupínků)", "", ""],
+["a can (of Pepsi, of beans)", "plechovka, konzerva (pepsi, fazolí)", "", ""],
+["a roll (of toilet paper)", "role (toaletního papíru)", "", ""],
+["a box (of eggs, matches)", "krabice (vajec, zápalek)", "", ""],
+["a tube (of toothpaste)", "tuba (zubní pasty)", "", ""],
+["a packet (of cigarettes)", "balení, krabička (cigaret)", "", ""],
+["a bar (of soap, chocolate)", "tabulka (mýdla, čokolády)", "", ""],
+["a slice (of lemon, pizza, bread)", "plátek (citronu, pizzy, chleba)", "", ""],
+["a piece (of cake, paper)", "kousek (koláče, papíru)", "", ""],
+["a pair (of trousers)", "pár (kalhot)", "", ""],
+["bill", "účet, složenka", "", ""],
+["lighter", "zapalovač", "", ""],
+["recommend something to somebody", "doporučit něco někomu", "", ""],
+["pint", "pinta (asi půllitr)", "", ""],
+["ashtray", "popelník", "", ""],
+["non-smoking", "nekuřácký", "", ""],
+["sparkling", "perlivý (o vodě)", "", ""],
+["still", "neperlivý (o vodě)", "", ""],
+["sick", "nemocný", "", ""],
+["pharmacy", "lékárna", "", ""],
+["examination", "prohlídka, vyšetření; zkouška", "", ""],
+["trouble (with)", "problém, potíže (s)", "", ""],
+["emergency room", "pohotovost (oddělení)", "", ""],
+["injured", "zraněný", "", ""],
+["emergency", "nouze, naléhavý případ", "", ""],
+["pill", "tableta, prášek", "", ""],
+["drug", "lék, léčivo; droga", "", ""],
+["plaster", "náplast", "", "GB; v USA band-aid"],
+["prescribe", "předepsat", "", ""],
+["cure", "vyléčit", "", ""],
+["heal", "zahojit (se)", "", ""],
+["hurt - hurt - hurt", "zranit (se), bolet", "", ""],
+["ache", "bolest", "", ""],
+["a sore throat", "bolest v krku", "", ""],
+["bleed", "krvácet", "", ""],
+["disease", "nemoc (vážná)", "", ""],
+["have a cold", "být nachlazený", "", ""],
+["bruise", "modřina", "", ""],
+["injury", "zranění", "", ""],
+["wardrobe", "šatní skříň", "", ""],
+["stereo", "stereo (hudební souprava)", "", ""],
+["cushion", "polštářek (na gauč)", "", ""],
+["ladle", "naběračka", "", ""],
+["cling film", "potravinová fólie", "", ""],
+["bedding", "povlečení, lůžkoviny", "", ""],
+["kitchen foil", "alobal", "", ""],
+["be afraid of", "bát se (něčeho)", "", ""],
+["be responsible for", "být odpovědný za něco (přímá odpovědnost za práci, děti..)", "", ""],
+["be ashamed of", "stydět se za", "", ""],
+["be famous for", "být slavný (čím)", "", ""],
+["be used to", "být zvyklý (na)", "", ""],
+["be scared of", "bát se (něčeho)", "", ""],
+["be happy about (with)", "mít radost (z)", "", ""],
+["be proud of", "být hrdý (na)", "", ""],
+["be interested in", "zajímat se (o)", "", ""],
+["be in charge of", "mít na starosti, být zodpovědný za (rodinu, firmu…)", "", ""],
+["be sorry for", "litovat (něčeho)", "", ""],
+["be bored with", "nudit se (s něčím)", "", ""],
+["be satisfied with", "být spokojený (s)", "", ""],
+["be upset about", "být rozrušený (kvůli něčemu)", "", ""],
+["be good at", "být dobrý (v něčem)", "", ""],
+["go on", "pokračovat", "", "I will go on doing my work. = Budu pokračovat v práci."],
+["get used to", "zvyknout si", "", ""],
+["bathroom", "koupelna", "", ""],
+["bedside table", "noční stolek", "", ""],
+["message", "vzkaz, zpráva", "", ""],
+["tickle", "lechtat", "", ""],
+["punch", "praštit, uhodit (pěstí)", "", ""],
+["scratch", "škrábat", "", ""],
+["cuddle", "mazlit se, objímat", "", ""],
+["bite - bit - bitten", "kousat, kousnout", "", ""],
+["squeeze", "mačkat", "", ""],
+["stroke", "hladit", "", ""],
+["fight - fought - fought", "bojovat", "", ""],
+["make a mess", "dělat nepořádek", "", ""],
+["messy", "nepořádný", "", ""],
+["wash the dishes", "mýt nádobí", "", ""],
+["walk the dog", "venčit psa", "", ""],
+["rubbish", "odpadky", "", "nepočitatelné"],
+["wash the clothes", "prát prádlo", "", ""],
+["hoover - hoovered - hoovered", "vysávat, luxovat", "", ""],
+["throw the rubbish away", "vynést odpadky", "", ""],
+["sweep - swept - swept", "zametat", "", ""],
+["water - watered - watered", "zalévat", "", ""],
+["wipe - wiped - wiped", "utřít, otřít", "", ""],
+["fix - fixed - fixed", "opravit, spravit; dát dohromady (vztah)", "", ""],
+["polish - polished - polished", "leštit", "", ""],
+["feed - fed - fed", "krmit", "", ""],
+["iron - ironed - ironed", "žehlit", "", ""],
+["dust", "prach; utírat prach", "", ""],
+["broom", "koště", "", ""],
+["mop", "mop", "", ""],
+["bottom", "spodek", "", ""],
+["bum", "zadek, zadeček", "", ""],
+["poo", "kakat; hovínko", "", "dětsky"],
+["wee", "čůrat", "", "dětsky"],
+["job", "zaměstnání", "", ""],
+["work", "pracovat; práce", "", ""],
+["personal", "osobní", "", ""],
+["department", "oddělení", "", ""],
+["experience (in)", "zkušenosti (v)", "", ""],
+["working hours", "pracovní doba", "", ""],
+["as soon as possible", "co nejdříve", "", ""],
+["application form", "přihláška, formulář žádosti", "", ""],
+["advertisement", "reklama, inzerát", "", ""],
+["qualification", "kvalifikace", "", ""],
+["appointment", "schůzka (domluvená)", "", ""],
+["branch", "pobočka", "", ""],
+["contract", "smlouva", "", ""],
+["conditions", "podmínky", "", ""],
+["position", "pozice", "", ""],
+["former", "bývalý", "", "šéf, zaměstnanec"],
+["future", "budoucí", "", ""],
+["shift", "směna, šichta", "", ""],
+["sign", "podepsat", "", ""],
+["skills", "dovednosti", "", ""],
+["apply (for)", "žádat (o)", "", ""],
+["employ", "zaměstnat", "", ""],
+["notice", "oznámení; výpověď", "", ""],
+["dismiss", "propustit", "", ""],
+["flexible", "pružný, přizpůsobivý", "", ""],
+["trial period", "zkušební doba", "", ""],
+["promote", "povýšit; propagovat", "", ""],
+["CV", "životopis", "", ""],
+["realize", "uvědomit si, pochopit", "", ""],
+["imagine (that)", "představit si (že)", "", ""],
+["depend (on)", "záviset (na)", "", ""],
+["regret", "litovat (něčeho)", "", ""],
+["mind", "vadit", "", "I don't mind. = Nevadí mi to."],
+["translate", "přeložit", "", ""],
+["promise", "slíbit", "", ""],
+["complain (about)", "stěžovat si (na)", "", ""],
+["remind", "připomenout", "", ""],
+["follow", "následovat", "", ""],
+["disagree", "nesouhlasit", "", ""],
+["joke", "vtipkovat, žertovat", "", ""],
+["admit", "přiznat, připustit", "", ""],
+["argue (with)", "hádat se (s)", "", ""],
+["decide", "rozhodnout", "", ""],
+["enter", "vstoupit", "", ""],
+["belong to", "patřit", "", ""],
+["explain something (to somebody)", "vysvětlit (někomu)", "", ""],
+["concentrate (on)", "soustředit se (na)", "", ""],
+["guess", "hádat, odhadnout", "", ""],
+["get dark", "setmět se", "", ""],
+["get cold", "ochladit se", "", ""],
+["get dry", "uschnout", "", ""],
+["get ready", "připravit se", "", ""],
+["get better", "zlepšit se", "", ""],
+["get worse", "zhoršit se", "", ""],
+["get married", "vdát se, oženit se", "", ""],
+["get angry", "rozzlobit se", "", ""],
+["get ill", "onemocnět", "", ""],
+["get old", "zestárnout", "", ""],
+["get drunk", "opít se", "", ""],
+["get tired", "unavit se", "", ""],
+["get stuck (in, on)", "zaseknout se", "", ""],
+["become rich", "zbohatnout", "", ""],
+["become famous", "proslavit se", "", ""],
+["become popular", "stát se populárním", "", ""],
+["become quiet", "ztišit se", "", ""],
+["turn red", "zčervenat", "", ""],
+["turn green", "zezelenat", "", ""],
+["go mad", "zešílet", "med", ""],
+["go bad", "zkazit se", "", "o jídle"],
+["go wild", "zdivočet", "", ""],
+["fall in love", "zamilovat se", "", ""],
+["neighbourhood", "sousedství", "", ""],
+["countryside", "venkov", "", ""],
+["developing countries", "rozvojové země", "", ""],
+["suicide bomber", "sebevražedný atentátník", "", ""],
+["global warming", "globální oteplování", "", ""],
+["globalization", "globalizace", "", ""],
+["war on terror", "válka proti terorismu", "", ""],
+["government", "vláda", "", ""],
+["parliament", "parlament", "", ""],
+["civilization", "civilizace", "", ""],
+["suburb", "předměstí", "", ""],
+["law", "zákon, právo", "", ""],
+["culture", "kultura", "", ""],
+["leader", "vůdce", "", ""],
+["the United Nations", "Organizace spojených národů", "", ""],
+["prime minister", "premiér, předseda vlády", "", ""],
+["highlands", "vysočina", "", ""],
+["dictator", "diktátor", "", ""],
+["religion", "náboženství", "", ""],
+["hope", "naděje", "", ""],
+["cooperation", "spolupráce", "", ""],
+["power", "síla, moc", "", ""],
+["danger", "nebezpečí", "", ""],
+["news", "zprávy", "", "nepočitatelné (is)"],
+["article", "článek (v novinách)", "", ""],
+["extremely", "extrémně", "", ""],
+["slightly", "mírně, lehce", "", ""],
+["unbelievably", "neuvěřitelně", "", ""],
+["totally", "úplně, totálně", "", ""],
+["absolutely", "absolutně", "", ""],
+["attractive", "atraktivní", "", ""],
+["pick up (somebody)", "sbalit (někoho)", "", ""],
+["make love", "milovat se (fyzicky)", "", ""],
+["break up (with somebody)", "rozejít se", "", ""],
+["date", "rande", "", ""],
+["wedding", "svatba", "", ""],
+["honeymoon", "svatební cesta", "", ""],
+["admire", "obdivovat", "", ""],
+["cheat (on)", "podvádět", "", ""],
+["propose (to somebody)", "požádat o ruku", "", ""],
+["proposal", "návrh; žádost o ruku", "", ""],
+["be pregnant", "být těhotná, být v jiném stavu", "", ""],
+["go out (with)", "chodit (s)", "", ""],
+["romantic", "romantický", "", ""],
+["fancy (somebody)", "líbit se (někdo někomu)", "", "I fancy you. = Líbíš se mi."],
+["anniversary", "výročí", "", ""],
+["whisper", "šeptat", "", ""],
+["be crazy (about)", "být blázen (do někoho, do něčeho)", "", ""],
+["couple", "pár", "", ""],
+["love at first sight", "láska na první pohled", "", ""],
+["get divorced", "rozvést se", "", ""],
+["mean a lot (to)", "znamenat mnoho (pro)", "", ""],
+["engaged", "zasnoubený", "", ""],
+["be under the thumb", "být pod palcem (pantoflem)", "", ""],
+["be unfaithful", "být nevěrný", "", ""],
+["be jealous (of)", "být žárlivý (na)", "", ""],
+["be in love", "být zamilovaný", "", ""],
+["be in trouble", "mít problém", "", ""],
+["be in danger", "být v nebezpečí", "", ""],
+["be in doubt", "mít pochybnosti", "", ""],
+["in public", "na veřejnosti", "", ""],
+["in private", "v soukromí", "", ""],
+["in fact", "ve skutečnosti", "", "obvykle na začátku věty"],
+["in a minute", "za minutu, hned", "", ""],
+["be in a hurry", "spěchat", "", ""],
+["in a friendly way", "přátelsky, v dobrém", "", ""],
+["be in fear (of)", "bát se (něčeho), být ve strachu (z)", "", ""],
+["in my opinion", "podle mého názoru", "", ""],
+["communicate", "komunikovat", "", ""],
+["split - split - split", "rozdělit (na části); rozejít se", "", ""],
+["influence (on)", "vliv (na)", "", ""],
+["care (about) - cared - cared", "záležet (na), starat se (o)", "", ""],
+["apologize to somebody", "omluvit se někomu", "", ""],
+["apologize for something", "omluvit se za něco", "", ""],
+["make fun (of)", "dělat si legraci (z)", "", ""],
+["womanizer", "sukničkář", "", ""],
+["trust", "důvěra", "", ""],
+["forgive somebody for something - forgave - forgiven", "odpustit (někomu něco)", "", ""],
+["tolerate", "tolerovat", "", ""],
+["respect", "respektovat", "", ""],
+["sort out (a problem)", "vyřešit (problém)", "", ""],
+["argument", "hádka", "", ""],
+["car park", "parkoviště", "", ""],
+["shop window", "výloha", "", ""],
+["cash desk", "pokladna", "", ""],
+["customer service", "zákaznický servis, služby pro zákazníky", "", ""],
+["changing room", "zkušební kabinka", "", ""],
+["afford", "dovolit si", "", ""],
+["jump a queue", "předběhnout ve frontě", "", ""],
+["exchange", "výměna; vyměnit", "", ""],
+["shopping centre", "nákupní středisko", "", ""],
+["quality", "kvalita", "", "nepočitatelné"],
+["sale (in a sale)", "výprodej (ve výprodeji)", "", ""],
+["necklace", "náhrdelník", "", ""],
+["boots", "vysoké boty, kozačky", "", ""],
+["bra", "podprsenka", "", ""],
+["knickers", "kalhotky", "", ""],
+["underpants", "slipy", "", ""],
+["shorts", "kraťasy; trenýrky", "", ""],
+["G-string", "tanga", "", ""],
+["useful", "užitečný", "", ""],
+["unnecessary", "zbytečný, nepotřebný", "", ""],
+["cashier", "pokladní", "", ""],
+["change something (into)", "směnit něco (na)", "", ""],
+["pay something into (an account)", "vložit (peníze na účet)", "", ""],
+["take something out of (an account)", "vybrat (peníze z účtu)", "", ""],
+["interest", "úrok", "", ""],
+["cash machine", "bankomat", "", ""],
+["mortgage", "hypotéka", "", ""],
+["transfer something (into)", "převést (peníze někam)", "", ""],
+["bank statement", "výpis z účtu", "", ""],
+["cheque (GB), check (USA)", "šek", "", ""],
+["security guard", "strážný, ostraha", "", ""],
+["open an account", "založit účet", "", ""],
+["exchange rate", "směnný kurz", "", ""],
+["borrow something from somebody", "půjčit si něco od někoho", "", ""],
+["balance", "zůstatek", "", ""],
+["loan", "půjčka", "", ""],
+["dial (a number)", "vytočit (číslo)", "", ""],
+["area code", "předvolba", "", ""],
+["answer", "odpovědět; zvednout telefon", "", ""],
+["call back", "zavolat zpátky", "", ""],
+["connect", "spojit", "", ""],
+["be on the phone", "telefonovat, být na telefonu", "", ""],
+["phone box", "telefonní budka", "", ""],
+["go through (to)", "dovolat se (někomu); projít, probrat", "", ""],
+["busy (line)", "obsazeno (linka)", "", ""],
+["public phone", "veřejný telefon", "", ""],
+["information (a piece of)", "informace", "", "nepočitatelné; a piece of information = jedna informace"],
+["local number", "místní číslo", "", ""],
+["brand", "značka", "", ""],
+["product", "výrobek", "", ""],
+["be $50 in debt", "dlužit 50 dolarů", "", ""],
+["make a profit", "udělat zisk", "", ""],
+["economy", "ekonomika", "", ""],
+["client", "klient", "", ""],
+["invoice", "faktura", "", ""],
+["share (in)", "podíl (na)", "", ""],
+["agree", "souhlasit", "", ""],
+["competition", "konkurence; soutěž", "", "nepočitatelné ve významu konkurence"],
+["expenses", "náklady", "", ""],
+["industry", "průmysl", "", "nepočitatelné"],
+["transport", "doprava, přeprava", "", "nepočitatelné"],
+["supplier", "dodavatel", "", ""],
+["percent", "procento", "", ""],
+["discuss (something)", "diskutovat (o něčem)", "", ""],
+["refuse", "odmítnout", "", ""],
+["accept", "přijmout", "", ""],
+["make a deal", "uzavřít obchod, dohodnout se", "", ""],
+["agriculture", "zemědělství", "", "nepočitatelné"],
+["discussion", "diskuse", "", ""],
+["shut up", "zmlknout", "", ""],
+["turn up", "zesílit (televizi, rádio); objevit se", "", ""],
+["speed up", "zrychlit", "", ""],
+["finish up (something)", "skončit (něco), skončit (někde)", "", ""],
+["throw up", "zvracet", "", ""],
+["grow up", "vyrůst, dospět", "", ""],
+["speak up", "mluvit nahlas", "", ""],
+["cut down on (something)", "omezit (něco)", "", ""],
+["slow down", "zpomalit", "", ""],
+["calm down", "uklidnit se", "", ""],
+["write down", "zapsat si", "", ""],
+["let (somebody) down", "zklamat (někoho)", "", ""],
+["turn down", "zeslabit, ztlumit; odmítnout", "", ""],
+["put down (a person)", "ponížit, shodit (někoho)", "", ""],
+["sights", "památky", "", ""],
+["guide", "průvodce", "", ""],
+["famous", "slavný", "", ""],
+["market", "tržnice", "", ""],
+["tour", "zájezd", "", ""],
+["fountain", "fontána", "", ""],
+["town hall", "radnice", "", ""],
+["fair", "veletrh", "", ""],
+["historical", "historický", "", ""],
+["by (Leonardo da Vinci)", "od (Leonarda da Vinciho)", "", ""],
+["souvenir", "suvenýr", "", ""],
+["be founded in (1725)", "být založen (v roce 1725)", "", ""],
+["tourist information", "turistické informace", "", ""],
+["camera", "fotoaparát, foťák", "", ""],
+["statue", "socha", "", ""],
+["take a picture", "vyfotit", "", ""],
+["take a rest", "odpočinout si", "", ""],
+["cathedral", "katedrála", "", ""],
+["museum", "muzeum", "", ""],
+["century", "století", "", ""],
+["tolerant", "tolerantní", "", ""],
+["drive somebody mad", "přivádět někoho k šílenství", "", ""],
+["give somebody a hand with something", "pomoci někomu s něčím", "", ""],
+["vanish", "zmizet", "", ""],
+["I see very little of him", "vídám ho velmi málo", "", ""],
+["I'm sick of his promises", "mám už dost jeho slibů", "", ""],
+["take somebody's side", "zastávat se někoho", "", ""],
+["answer back", "odmlouvat", "", ""],
+["keep a promise", "dodržet slib", "", ""],
+["reasoning", "úvaha, logické uvažování", "", ""],
+["regardless of something", "bez ohledu na něco", "", ""],
+["lucrative", "lukrativní, výnosný", "", ""],
+["judge", "posoudit, soudit; soudce", "", ""],
+["attitude", "postoj", "", ""],
+["set - set - set", "stanovit, nastavit; postavit", "", ""],
+["miss", "minout, zmeškat, postrádat", "", ""],
+["be soft with somebody", "být shovívavý k někomu", "", ""],
+["accomplish", "vykonat, provést", "", ""],
+["cope with somebody/something", "zvládnout někoho/něco", "", ""],
+["manage", "řídit, zvládnout", "", ""],
+["pick somebody up", "vyzvednout někoho; postavit někoho na nohy", "", ""],
+["fall for something", "nadchnout se pro něco (nechat se strhnout něčím)", "", ""],
+["suggest", "navrhnout", "", ""],
+["involve somebody in something", "zapojit někoho do něčeho", "", ""],
+["do business", "obchodovat", "", ""],
+["comfort", "útěcha; pohodlí", "", ""],
+["count", "spočítat", "", ""],
+["dignity", "důstojnost", "", ""],
+["empathy", "empatie, vcítění se do někoho", "", ""],
+["loss", "ztráta", "", ""],
+["share", "podílet se, sdílet", "", ""],
+["sound", "vyznívat, znít", "", ""],
+["understanding words", "slova porozumění", "", ""],
+["drop in (on)", "zaskočit (k někomu), stavit se", "", ""],
+["recover", "zotavit se", "", ""],
+["advice", "rada", "", "nepočitatelné; a piece of advice = jedna rada"],
+["overemphasize", "přehnaně zdůrazňovat", "", ""],
+["replacement", "náhrada, nahrazení", "", ""],
+["dropout", "student, který nedokončil školu; ztroskotanec", "", ""],
+["hypocrisy", "pokrytectví", "", ""],
+["resolve", "vyřešit; rozhodnutí", "", ""],
+["matter", "věc, záležitost", "", ""],
+["achieve", "dosáhnout", "", ""],
+["accounting manager", "vedoucí účtárny", "", ""],
+["assistant", "asistent, pomocník", "", ""],
+["dealer", "obchodník", "", ""],
+["financial director", "finanční ředitel", "", ""],
+["receptionist", "recepční", "", ""],
+["secretary", "sekretářka", "", ""],
+["training specialist", "instruktor", "", ""],
+["warehouse", "sklad", "", ""],
+["product manager", "ředitel produktu (výrobku)", "", ""],
+["programmer", "programátor", "", ""],
+["Take your time.", "Nespěchej.", "", ""],
+["Let's call it a day.", "Pro dnešek toho bylo dost", "", ""],
+["agreement", "dohoda, souhlas", "", ""],
+["We fully agree that...", "Plně souhlasíme, že...", "", ""],
+["It is perfectly true that...", "Je to naprostá pravda, že...", "", ""],
+["There is no doubt that...", "Není žádných pochyb, že...", "", ""],
+["It is understandable that...", "To je pochopitelné, že...", "", ""],
+["That's absolutely right.", "To je naprostá pravda.", "", ""],
+["circumstance", "okolnost", "", ""],
+["approach", "přístup, přiblížení", "", ""],
+["desire", "touha, přání", "", ""],
+["sequence", "pořadí, sled", "", ""],
+["inquiry", "dotaz, pátrání, vyšetřování", "", ""],
+["concise", "stručný", "konsajs", ""],
+["outstanding", "výjimečný, mimořádný", "", ""],
+["overdue", "opožděný (o platbě)", "", ""],
+["reminder", "upomínka", "", ""],
+["settle", "usadit se; urovnat, vyrovnat (účet)", "", ""],
+["part-time job", "práce na zkrácený úvazek", "", ""],
+["get on with somebody", "vycházet s někým", "", ""],
+["fall asleep", "usnout", "", ""],
+["useless", "zbytečný, k ničemu", "", ""],
+["choice", "výběr, volba", "", ""],
+["gypsy", "cikán", "", ""],
+["deaf", "hluchý", "", ""],
+["blind", "slepý", "", ""],
+["smell", "vůně, zápach; čich; vonět", "", ""],
+["smelly", "smradlavý", "", ""],
+["be mad on something", "být blázen do něčeho", "", ""],
+["becoming", "vhodný, slušivý", "", ""],
+["conform to fashion", "přizpůsobit se módě", "", ""],
+["creases", "pomačkání (na oblečení)", "", ""],
+["creaseproof", "nemačkavý", "", ""],
+["dotted", "puntíkatý, tečkovaný", "", ""],
+["dot", "tečka, puntík", "", ""],
+["stain", "skvrna", "", ""],
+["flowered", "květovaný", "", ""],
+["fur coat", "kožich", "", ""],
+["get wet through", "promoknout naskrz", "", ""],
+["I'm all right for winter things.", "Mám dost věcí na zimu.", "", ""],
+["neat", "úhledný, uspořádaný", "", ""],
+["muddy", "zablácený", "", ""],
+["worn", "nošený, opotřebovaný", "", ""],
+["top quality", "nejvyšší kvalita", "", ""],
+["shabby", "ošuntělý", "", ""],
+["It suits me better.", "To mi sluší lépe.", "", "It fits me better. = To mi lépe padne."],
+["fashion show", "módní přehlídka", "", ""],
+["come across", "narazit na (náhodou najít)", "", ""],
+["settle down", "usadit se, zabydlit se, zklidnit se", "", ""],
+["drop off", "vysadit (z auta); usnout; ubývat", "", ""],
+["put off", "odložit (postpone)", "", ""],
+["leave something out", "vynechat", "", ""],
+["work out", "fungovat; vyřešit; cvičit", "uerk aut", ""],
+["bring up - brought up - brought up", "vychovat (dítě)", "", ""],
+["cheer up", "rozveselit", "", ""],
+["keep up", "udržet tempo, vydržet", "", ""],
+["make something up", "vymyslet něco", "", ""],
+["wealth", "bohatství, hojnost", "", ""],
+["wealthy", "bohatý", "", ""],
+["shovel", "lopata", "", ""],
+["catch up", "dohonit, dostihnout", "", ""],
+["lecture", "přednáška", "", ""],
+["virtue", "ctnost", "", ""],
+["pity", "litovat; lítost, škoda", "", ""],
+["accustomed", "zvyklý, navyklý", "", ""],
+["gesture", "gesto", "", ""],
+["solve", "vyřešit, vypočítat", "", ""],
+["except", "kromě (čeho), až na (co), vyjma (co); vyjmout, vyloučit", "iksept", "předložka i sloveso; except if/when = ledaže"],
+["concrete", "konkrétní; beton", "konkrít", ""],
+["gain", "získat", "", ""],
+["quit", "skončit, přestat; odejít (z práce)", "", "sloveso"],
+["accurately", "přesně", "", ""],
+["daring", "troufalý, odvážný", "", ""],
+["confused", "zmatený", "", ""],
+["vacation", "dovolená (USA)", "", ""],
+["concern", "týkat se; obava", "konsern", ""],
+["outlines", "obrysy", "", ""],
+["strike - struck - struck", "udeřit", "strak", ""],
+["beware of", "dávat si pozor (na něco)", "bivér of", ""],
+["smooth", "hladký", "smúð", ""],
+["mature", "dospělý, zralý", "", ""],
+["deposit", "záloha, vklad", "dipozit", ""],
+["require", "požadovat", "rikvajr", ""],
+["doorknob", "klika (kulatá), knoflík u dveří", "", ""],
+["confirm", "potvrdit", "konfé:m", ""],
+["refund", "vrátit peníze; vrácení peněz", "rífand", ""],
+["early", "brzy", "", ""],
+["survey", "průzkum, dotazník", "sérvej", ""],
+["fill out", "vyplnit", "", ""],
+["compare", "srovnat, porovnat", "kompér", ""],
+["whenever", "kdykoli", "wenevr", ""],
+["exhaustive", "vyčerpávající, úplný", "igzóstiv", ""],
+["exceptional", "výjimečný, mimořádný", "iksepšnl", ""],
+["inherent", "vrozený, neoddělitelný", "inhirnt", ""],
+["statement", "prohlášení, výpověď; výpis (z účtu)", "stejtment", ""],
+["measures", "opatření", "mežrs", ""],
+["ensure", "zajistit, zabezpečit", "inšúr", ""],
+["encounter", "setkání, střetnutí; narazit (na)", "", ""],
+["blunt", "tupý (nůž)", "", ""],
+["perform - performed - performed", "provést, vykonat, vystoupit", "", ""],
+["performance", "výkon, představení, provedení", "", ""],
+["rather", "spíše, poněkud", "", ""],
+["instance", "případ", "", "for instance = například"],
+["toward", "směrem k, k", "", ""],
+["recoil", "odskočit, couvnout", "", ""],
+["attempt - attempted - attempted", "pokusit se (o)", "", ""],
+["an attempt", "pokus", "", ""],
+["a slash", "seknutí, řez", "", ""],
+["posture", "držení těla, postoj", "", ""],
+["dispatch", "odeslat; zlikvidovat", "", ""],
+["imminence", "bezprostřední hrozba", "", ""],
+["threat", "hrozba, výhrůžka", "", ""],
+["firmly", "rozhodně, pevně, odhodlaně", "", ""],
+["somewhat", "poněkud, jaksi", "", ""],
+["subtle", "jemný, nenápadný", "", ""],
+["onto", "na", "", ""],
+["since", "od (té doby); protože", "", ""],
+["different", "odlišný, různý", "", ""],
+["difference", "rozdíl, odlišnost", "", ""],
+["accustom", "zvyknout si", "", ""],
+["patience", "trpělivost", "", ""],
+["stress", "stres; důraz, zdůrazňovat", "", ""],
+["check something out", "prohlédnout si něco", "", ""],
+["run out of", "dojít (něco), vyčerpat", "", "run out of money = dojdou peníze"],
+["work something out", "vyřešit (něco)", "", ""],
+["be up to something", "chystat se (něco udělat), mít něco za lubem", "", ""],
+["put up with somebody/something", "snášet někoho/něco", "", ""],
+["extinguishing", "hasicí", "extingašn", ""],
+["conduct", "provést, vést; chování", "kondakt", ""],
+["applicable", "platný, použitelný", "aplikebl", ""],
+["throughout", "po celou dobu, všude v", "trúaut", ""],
+["startle", "vyplašit, polekat", "stártl", ""]
+]</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='slovicka-v1';
+const DATA=JSON.parse(document.getElementById('data').textContent);const DATA_VER='english-2026-12';
+const SAMPLE=[['apple','jablko'],['to borrow','půjčit si'],['to lend','půjčit (někomu)'],['library','knihovna'],['although','ačkoli, přestože'],['weather','počasí'],['to improve','zlepšit'],['enough','dost, dostatek'],['neighbour','soused, sousedka'],['to choose','vybrat, zvolit'],['early','brzy, časně'],['bridge','most'],['to explain','vysvětlit'],['thirsty','žíznivý'],['knife','nůž'],['to remember','pamatovat si, vzpomenout si']];
+let st={words:[],strict:false,nid:1};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.words))st=Object.assign(st,s)}catch(e){}
+if(!st.words.length&&!st.cleared&&st.data!==DATA_VER){SAMPLE.forEach(([en,cs])=>st.words.push({id:st.nid++,en,cs,ok:0,bad:0,t:0}))}
+st.words.forEach(w=>{if(w.cs==="jezdit (na kole, na koni), jezdit na (kole, koni")w.cs='jezdit (na kole, na koni)'});
+if(st.data!==DATA_VER){
+  const sampleKeys=new Set(SAMPLE.map(x=>x[0]));
+  st.words=st.words.filter(w=>!(sampleKeys.has(w.en)&&!w.ok&&!w.bad));
+  const have=new Set(st.words.map(w=>w.en.toLowerCase()));
+  DATA.forEach(([en,cs,pr,no],k)=>{if(!have.has(en.toLowerCase()))st.words.push({id:st.nid++,en,cs,pr,no,ok:0,bad:0,t:0,n:k+1})});
+  st.data=DATA_VER;st.cleared=false;
+  try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
+}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+
+const norm=s=>{s=s.toLowerCase().trim().replace(/\s+/g,' ').replace(/^(to|a|an|the) /,'').replace(/[.!?]$/,'');return st.strict?s:s.normalize('NFD').replace(/[̀-ͯ]/g,'')};
+const variants=s=>{const t=s.replace(/\(.*?\)/g,'');const out=t.split(/[,/;]/);
+  if(/ - /.test(t)){const parts=t.split(' - ');out.push(parts[0]);out.push(...parts[0].split(/[,/;]/));out.push(t)}
+  return [...new Set(out.map(x=>x.trim()).filter(Boolean))]};
+const isRight=(given,target)=>{const g=norm(given);return g&&variants(target).some(v=>norm(v)===g)};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* výslovnost */
+const canSpeak='speechSynthesis' in window;
+let enVoices=[];
+const loadVoices=()=>{try{enVoices=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang)||/^en$/i.test(v.lang));
+  enVoices.sort((a,b)=>rank(a)-rank(b));fillVoices()}catch(e){}};
+const rank=v=>{const l=v.lang.replace('_','-').toLowerCase();return (l==='en-gb'?0:l==='en-us'?1:2)*2+(v.localService?0:1)};
+const pickVoice=()=>enVoices.find(v=>v.voiceURI===st.voice)||enVoices[0]||null;
+const sayText=t=>t.replace(/\(.*?\)/g,' ').replace(/\s+-\s+/g,', ').replace(/\//g,', ').replace(/\+/g,' ').replace(/\s+/g,' ').trim();
+function speak(t){
+  if(!canSpeak)return;
+  try{
+    if(!enVoices.length)loadVoices();
+    const v=pickVoice();
+    if(!v){noVoice();return}
+    const u=new SpeechSynthesisUtterance(sayText(t));
+    u.voice=v;u.lang=v.lang;u.rate=.9;
+    speechSynthesis.cancel();speechSynthesis.speak(u);
+  }catch(e){}
+}
+function noVoice(){
+  const fb=$('fb');const msg='V tomhle zařízení není nainstalovaný anglický hlas, proto by se slova četla česky. Android: Nastavení › Systém › Jazyky › Převod textu na řeč › stáhni angličtinu. iPhone: Nastavení › Zpřístupnění › Předčítání › Hlasy › English. Pak aplikaci znovu načti.';
+  if(fb){fb.className='fb bad';fb.textContent=msg}else toast(msg,true);
+}
+function fillVoices(){
+  const sel=$('voice');if(!sel)return;
+  sel.innerHTML=enVoices.length?enVoices.map(v=>`<option value="${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang)})</option>`).join(''):'<option value="">anglický hlas nenalezen</option>';
+  const v=pickVoice();if(v)sel.value=v.voiceURI;
+}
+if(canSpeak){loadVoices();try{speechSynthesis.addEventListener('voiceschanged',loadVoices)}catch(e){speechSynthesis.onvoiceschanged=loadVoices}}
+
+/* taby */
+const show=w=>{$('test').style.display=w==='test'?'block':'none';$('list').style.display=w==='list'?'block':'none';$('tabTest').setAttribute('aria-current',w==='test');$('tabList').setAttribute('aria-current',w==='list');if(w==='list')renderList();else{renderStats();if(!run)idle()}};
+$('tabTest').onclick=()=>show('test');$('tabList').onclick=()=>show('list');
+
+
+/* vzorové věty */
+let EX=null;
+const exLoad=fetch('examples.json').then(r=>r.json()).then(j=>{EX={};for(const k in j)EX[k.toLowerCase()]=j[k];if(run&&run.answered){const c=$('card').querySelector('.exs');if(c&&c.dataset.empty){c.outerHTML=exHTML(run.q[run.i].w);bindEx($('card'))}}}).catch(()=>{EX={}});
+const LV=['A2','A2','B1','B1','B2'];
+const STOP=new Set(['the','and','for','with','something','somebody','from','into','about','one','have','get','make','take','was','were','been','had','your','not','very']);
+function forms(en){return [...new Set(en.replace(/\(.*?\)/g,' ').split(/[^A-Za-z']+/).map(x=>x.toLowerCase()).filter(x=>x.length>=3&&!STOP.has(x)))]}
+function hl(text,en){let h=esc(text);const f=forms(en);if(!f.length)return h;
+  const re=new RegExp('\\b('+f.map(x=>x.replace(/'/g,"(?:'|&#39;)")).join('|')+')[a-z]*','gi');return h.replace(re,m=>'<mark>'+m+'</mark>')}
+function exHTML(w){
+  if(!EX)return '<div class="exs" data-empty="1"><h4>Vzorové věty se načítají…</h4></div>';
+  const list=EX[w.en.toLowerCase()];
+  if(!list||!list.length)return '';
+  return `<div class="exs"><h4>Vzorové věty · klepni na větu pro překlad</h4>`+list.map((x,k)=>`<div class="ex"><span class="lv ${LV[k].toLowerCase()}">${LV[k]}</span><p data-k="${k}">${hl(x[0],w.en)}<span class="cz" hidden>${esc(x[1])}</span></p>${canSpeak?`<button data-say="${k}" aria-label="přečíst větu">▶</button>`:''}</div>`).join('')+
+  `<div class="exbar"><button data-all="1">Zobrazit všechny překlady</button>${canSpeak?'<button data-sayall="1">▶ Přečíst všechny</button>':''}</div></div>`;
+}
+function bindEx(root){
+  const box=root.querySelector('.exs');if(!box||box.dataset.empty)return;
+  const w=root===$('card')?run.q[run.i].w:sheetWord;const list=EX[w.en.toLowerCase()]||[];
+  box.querySelectorAll('.ex p').forEach(p=>p.onclick=()=>{const c=p.querySelector('.cz');c.hidden=!c.hidden});
+  box.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>speak(list[b.dataset.say][0]));
+  const all=box.querySelector('[data-all]');if(all)all.onclick=()=>{const cs=box.querySelectorAll('.cz');const show=[...cs].some(c=>c.hidden);cs.forEach(c=>c.hidden=!show);all.textContent=show?'Skrýt překlady':'Zobrazit všechny překlady'};
+  const sa=box.querySelector('[data-sayall]');if(sa)sa.onclick=()=>speakAll(list.map(x=>x[0]));
+}
+function speakAll(arr){if(!canSpeak)return;const v=pickVoice();if(!v){noVoice();return}try{speechSynthesis.cancel();arr.forEach(t=>{const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.rate=.9;speechSynthesis.speak(u)})}catch(e){}}
+let sheetWord=null;
+function openSheet(w){if(!w)return;sheetWord=w;$('shT').textContent=w.en+' – '+w.cs;
+  const draw=()=>{$('shB').innerHTML=exHTML(w)||'<p class="small">K tomuto slovíčku zatím nejsou vzorové věty.</p>';bindEx($('shB'))};
+  draw();if(!EX)exLoad.then(()=>{if(sheetWord===w)draw()});
+  $('sheet').classList.add('on');$('shX').focus()}
+function closeSheet(){$('sheet').classList.remove('on');sheetWord=null;try{speechSynthesis.cancel()}catch(e){}}
+$('shX').onclick=closeSheet;$('sheet').onclick=e=>{if(e.target.id==='sheet')closeSheet()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
+
+/* hlasové zadávání */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let dict=null,rec=null,vState='idle',vText='',vAlts=[],vToken=0;
+try{if(window.claude&&typeof claude.use==='function')claude.use('dictation').then(d=>{if(!d)return;dict=d;
+  d.onPartial(({text})=>{if(vState!=='idle'&&text)showHeard((vText+text).trim())});
+  d.onFinal(({text})=>{vText=(vText+text);showHeard(vText.trim());d.stop().catch(()=>{})});
+  d.onState(({state,reason})=>{if(state==='idle'){const was=vState;setMic('idle');if(was!=='idle')voiceDone([vText.trim()]);
+    if(reason==='not_granted')hint('Mikrofon není povolený. Odpověď napiš, nebo povol diktování v nabídce Oprávnění.');
+    else if(reason==='unavailable')hint('Diktování tu není k dispozici, odpověď napiš.');
+    else if(reason==='rate_limited'||reason==='upstream_error')hint('Diktování se nepovedlo, zkus to znovu.');}
+    else setMic('on')});
+  if(run&&!run.answered)setupMic()}).catch(()=>{})}catch(e){}
+const voiceOK=()=>!!(dict||SR);
+const ansLang=()=>run.q[run.i].d==='en'?'cs':'en';
+function hint(t){const h=$('vhint');if(h)h.textContent=t}
+function setMic(st2){vState=st2==='on'?'on':'idle';const m=$('mic');if(!m)return;m.classList.toggle('on',st2==='on');
+  const sp=m.querySelector('span');if(sp)sp.textContent=st2==='on'?'Poslouchám… klepni pro stop':(run.mode==='choice'?'Říct odpověď':'Říct')}
+function showHeard(t){if(run.mode!=='choice'&&$('ai'))$('ai').value=t;else hint('Slyším: '+t)}
+function setupMic(){const m=$('mic');if(!m)return;
+  if(!voiceOK()){m.hidden=true;hint(/iPhone|iPad|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document&&run.mode!=='choice'?'Tip: odpověď můžeš nadiktovat i mikrofonem na klávesnici.':'');return}
+  m.hidden=false;m.onclick=()=>{if(vState!=='idle'){voiceStop();return}voiceStart()}}
+function voiceStart(){
+  try{speechSynthesis.cancel()}catch(e){}
+  vText='';vAlts=[];hint('');const tok=++vToken;const lang=ansLang();
+  if(dict){setMic('on');dict.start({language:lang}).catch(err=>{setMic('idle');const c=err&&err.code;
+      if(c==='not_granted')hint('Mikrofon není povolený. Odpověď napiš.');
+      else if(c==='unavailable')hint('Diktování v tomto jazyce tu není k dispozici, odpověď napiš.');
+      else if(c&&c!=='stopped')hint('Diktování se nepovedlo, zkus to znovu.')});return}
+  if(!SR)return;
+  try{rec=new SR();rec.lang=lang==='cs'?'cs-CZ':'en-US';rec.interimResults=true;rec.maxAlternatives=5;rec.continuous=false}catch(e){hint('Rozpoznávání řeči tu nefunguje.');return}
+  rec.onresult=e=>{let fin=[],tmp='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];
+      if(r.isFinal){for(let j=0;j<r.length;j++)fin.push(r[j].transcript.trim())}else tmp+=r[0].transcript}
+    if(fin.length){vAlts=fin;showHeard(fin[0])}else if(tmp)showHeard(tmp.trim())};
+  rec.onerror=e=>{const c=e.error;if(c==='not-allowed'||c==='service-not-allowed')hint('Mikrofon nebo rozpoznávání řeči není povolené. Povol je v Nastavení › Safari, nebo odpověď napiš.');
+    else if(c==='no-speech')hint('Nic jsem neslyšel, zkus to znovu.');else if(c!=='aborted')hint('Rozpoznávání řeči se nepovedlo, zkus to znovu.')};
+  rec.onend=()=>{if(tok!==vToken)return;setMic('idle');rec=null;voiceDone(vAlts)};
+  try{rec.start();setMic('on')}catch(e){setMic('idle');hint('Rozpoznávání řeči se nepodařilo spustit.')}
+}
+function voiceStop(){if(vState==='idle')return;if(dict){dict.stop().catch(()=>{})}else if(rec){try{rec.stop()}catch(e){}}}
+function voiceDone(alts){
+  alts=(alts||[]).map(a=>a.trim()).filter(Boolean);if(!alts.length||!run||run.answered)return;
+  const {w,d}=run.q[run.i];const target=d==='en'?w.cs:w.en;
+  if(run.mode==='choice'){const field=d==='en'?'cs':'en';
+    const k=run.opts.findIndex(o=>alts.some(a=>isRight(a,o)));
+    if(k<0){hint('Slyším „'+alts[0]+'“, ale to není žádná z možností. Klepni na odpověď, nebo to zkus znovu.');return}
+    $('card').querySelector(`.opts button[data-k="${k}"]`).click();return}
+  const good=alts.find(a=>isRight(a,target));
+  if(good){$('ai').value=good;grade(true,good);return}
+  $('ai').value=alts[0];hint('Zkontroluj, co jsem zapsal, a potvrď Zkontrolovat, nebo to řekni znovu.');
+}
+/* test */
+let run=null;
+function renderStats(){$('stOk').textContent=run?run.ok:0;$('stBad').textContent=run?run.bad:0;$('stTotal').textContent=st.words.length;
+  const active=run&&!run.done;document.body.classList.toggle('running',!!active);
+  $('mstat').textContent=active?'':`${st.words.length} slovíček v seznamu`}
+function idle(){
+  const n=st.words.length;
+  $('card').innerHTML=`<div class="dir">Připraveno</div><div class="word">${n?'Pojď na to':'Seznam je prázdný'}</div>
+  <p style="margin:0;color:var(--mut)">${n?`V seznamu máš ${n} slovíček. Nastav si test nahoře a klikni na <b>Začít test</b>.`:'Nejdřív si v záložce Moje slovíčka přidej pár slov.'}</p>
+  <div class="row">${n?'<button class="go" id="st2">Začít test</button>':'<button class="blue" id="goList">Přidat slovíčka</button>'}</div>`;
+  if($('st2'))$('st2').onclick=start;if($('goList'))$('goList').onclick=()=>show('list');
+  renderStats();
+}
+function start(){
+  let pool=[...st.words];
+  const p=$('sPool').value;
+  if(p==='weak')pool=pool.filter(w=>w.bad>0).sort((a,b)=>(b.bad-b.ok)-(a.bad-a.ok));
+  if(p==='last')pool.sort((a,b)=>b.t-a.t),pool=pool.slice(0,20);
+  if(p==='range'){const a=Math.max(1,+$('rFrom').value||1),b=Math.max(a,+$('rTo').value||a);pool=pool.slice(a-1,b)}
+  if(!pool.length){$('card').innerHTML=`<div class="dir">Nic k procvičení</div><div class="word">Žádné chyby</div><p style="margin:0;color:var(--mut)">${p==='range'?'V tomhle rozsahu nejsou žádná slovíčka.':'Zatím nemáš slova, ve kterých jsi chyboval. Zkus test se všemi slovy.'}</p>`;return}
+  pool=p==='weak'?pool:shuffle(pool);
+  const c=+$('sCount').value;if(c)pool=pool.slice(0,c);
+  if(p==='weak')shuffle(pool);
+  run={q:pool.map(w=>({w,d:$('sDir').value==='mix'?(Math.random()<.5?'en':'cs'):$('sDir').value})),i:0,ok:0,bad:0,wrong:[],mode:$('sMode').value,done:false};
+  ask();
+}
+function ask(){
+  renderStats();
+  if(run.i>=run.q.length)return finish();
+  const {w,d}=run.q[run.i];run.answered=false;
+  const prompt=d==='en'?w.en:w.cs;
+  const pct=run.i/run.q.length*100;
+  let body;
+  if(run.mode==='choice'){
+    const field=d==='en'?'cs':'en';
+    const others=shuffle(st.words.filter(x=>x.id!==w.id&&x[field]!==w[field])).slice(0,3).map(x=>x[field]);
+    run.opts=shuffle([w[field],...others]);
+    body=`<div class="opts">${run.opts.map((o,k)=>`<button data-k="${k}">${esc(o)}</button>`).join('')}</div><div class="microw"><button type="button" class="mic" id="mic" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg><span>Říct odpověď</span></button></div><p class="vhint" id="vhint"></p>`;
+  }else body=`<form class="ans" id="af"><input id="ai" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" lang="${d==='en'?'cs':'en'}" placeholder="${d==='en'?'napiš nebo řekni česky':'napiš nebo řekni anglicky'}"><button type="button" class="mic" id="mic" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg><span>Říct</span></button><button class="chk">Zkontrolovat</button></form><p class="vhint" id="vhint"></p>`;
+  $('card').innerHTML=`<div class="meta"><span>Otázka ${run.i+1} z ${run.q.length}</span><span id="sc">${run.ok} ✓ · ${run.bad} ✗</span></div>
+  <div class="bar"><i style="width:${pct}%"></i></div>
+  <div class="dir">${d==='en'?'Přelož do češtiny':'Přelož do angličtiny'}</div>
+  <div class="word">${esc(prompt)}${d==='en'&&canSpeak?'<button class="say" id="say">▶ přehrát</button>':''}</div>
+  ${body}<div class="fb" id="fb"></div>
+  <div class="row"><button class="ghost" id="skip">Nevím</button><button class="ghost" id="stop">Ukončit</button></div>`;
+  if(matchMedia('(max-width:700px)').matches)$('card').scrollIntoView({block:'start',behavior:'auto'});
+  if($('say'))$('say').onclick=()=>speak(w.en);
+  $('skip').onclick=()=>{if(!run.answered)grade(false,'')};
+  $('stop').onclick=finish;
+  if(run.mode==='choice')$('card').querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{if(run.answered)return;const field=d==='en'?'cs':'en';grade(run.opts[b.dataset.k]===w[field],b)});
+  else{$('af').onsubmit=e=>{e.preventDefault();voiceStop();if(run.answered)return next();const v=$('ai').value;if(!v.trim())return;grade(isRight(v,d==='en'?w.cs:w.en),v)};if(!matchMedia('(max-width:700px)').matches)$('ai').focus()}
+  setupMic();
+}
+function grade(ok,given){
+  voiceStop();if($('mic'))$('mic').hidden=true;if($('vhint'))$('vhint').textContent='';
+  const {w,d}=run.q[run.i];run.answered=true;
+  const right=d==='en'?w.cs:w.en;
+  ok?(run.ok++,w.ok++):(run.bad++,w.bad++,run.wrong.push(run.q[run.i]));save();
+  const fb=$('fb');fb.className='fb '+(ok?'good':'bad');
+  const extra=[w.pr?'výslovnost: '+esc(w.pr):'',w.no?esc(w.no):''].filter(Boolean).join(' · ');
+  fb.innerHTML=ok?`Správně! ${variants(right).length>1?'<span style="font-weight:400">('+esc(right)+')</span>':''}`:`Správně je: ${esc(right)}`;
+  fb.insertAdjacentHTML('afterend',exHTML(w));bindEx($('card'));
+  if(extra)fb.insertAdjacentHTML('afterend',`<p class="extra">${extra}</p>`);
+  if(run.mode==='choice'){$('card').querySelectorAll('.opts button').forEach(b=>{const field=d==='en'?'cs':'en';if(run.opts[b.dataset.k]===w[field])b.classList.add('good');else if(b===given)b.classList.add('bad');b.disabled=true})}
+  else{$('ai').readOnly=true;$('card').querySelector('.chk').textContent='Další →';$('ai').focus()}
+  $('sc').textContent=`${run.ok} ✓ · ${run.bad} ✗`;
+  if(run.mode==='choice'){$('skip').textContent='Další →';$('skip').onclick=next}else $('skip').remove();
+  if(d==='cs'&&canSpeak&&pickVoice())speak(w.en);
+  renderStats();
+  if(run.mode==='choice'&&ok)setTimeout(()=>{if(run&&run.answered&&run.q[run.i]&&run.q[run.i].w===w)next()},900);
+}
+function next(){run.i++;ask()}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&run&&run.answered&&run.mode==='choice'){e.preventDefault();next()}});
+function finish(){
+  const n=run.ok+run.bad,pct=n?Math.round(run.ok/n*100):0;
+  const wrong=[...new Map(run.wrong.map(x=>[x.w.id,x])).values()];
+  $('card').innerHTML=`<div class="dir">Hotovo</div><div class="end"><h2>${pct} %</h2></div>
+  <p style="margin:0">${run.ok} správně z ${n} zodpovězených. ${pct===100&&n?'Bez jediné chyby, výborně.':pct>=80?'Moc dobré.':n?'Chce to ještě procvičit.':''}</p>
+  ${wrong.length?`<div><b>Chyby:</b><ul>${wrong.map(x=>`<li>${esc(x.w.en)} – ${esc(x.w.cs)}</li>`).join('')}</ul></div>`:''}
+  <div class="row">${wrong.length?'<button class="go" id="again">Zopakovat chyby</button>':''}<button class="blue" id="newT">Nový test</button></div>`;
+  run.done=true;
+  if($('again'))$('again').onclick=()=>{run={q:shuffle(wrong.map(x=>({...x}))),i:0,ok:0,bad:0,wrong:[],mode:run.mode,done:false};ask()};
+  $('newT').onclick=start;
+  renderStats();
+}
+$('start').onclick=start;
+
+/* seznam */
+let last=null;
+let shown=100;
+function renderList(){
+  const q=norm($('q').value||'');
+  const all=st.words.map((w,k)=>[w,k+1]).filter(([w])=>!q||norm(w.en).includes(q)||norm(w.cs).includes(q));
+  const rows=all.slice(0,shown);
+  $('tb').innerHTML=rows.map(([w,k])=>{const n=w.ok+w.bad;return `<tr data-id="${w.id}">
+    <td data-l="Č." class="small">${k}</td>
+    <td data-l="Anglicky"><input data-f="en" value="${esc(w.en)}" aria-label="anglicky"></td>
+    <td data-l="Česky"><input data-f="cs" value="${esc(w.cs)}" aria-label="česky"></td>
+    <td data-l="Úspěšnost" class="sc">${n?`${Math.round(w.ok/n*100)} % <span class="small">(${w.ok}✓ <span class="w">${w.bad}✗</span>)</span>`:'<span class="small">nezkoušeno</span>'}</td>
+    <td><button class="del vety" aria-label="vzorové věty">Věty</button> <button class="del" aria-label="smazat">Smazat</button></td></tr>`}).join('');
+  $('cnt').textContent=q?`Nalezeno ${all.length} z ${st.words.length} slovíček`:`Celkem ${st.words.length} slovíček`;
+  $('more').hidden=all.length<=shown;$('more').textContent=`Zobrazit dalších ${Math.min(100,all.length-shown)}`;
+  $('strict').checked=st.strict;
+}
+$('tb').addEventListener('change',e=>{const f=e.target.dataset.f;if(!f)return;const w=st.words.find(x=>x.id==e.target.closest('tr').dataset.id);const v=e.target.value.trim();if(v){w[f]=v;save()}else e.target.value=w[f]});
+$('tb').addEventListener('click',e=>{if(e.target.classList.contains('vety')){openSheet(st.words.find(x=>x.id==e.target.closest('tr').dataset.id));return}if(!e.target.classList.contains('del'))return;const id=+e.target.closest('tr').dataset.id;const k=st.words.findIndex(x=>x.id===id);last={type:'one',k,w:st.words[k]};st.words.splice(k,1);save();renderList();toast(`Smazáno: ${last.w.en}`)});
+$('voice').onchange=e=>{st.voice=e.target.value;save();speak('Hello, how are you?')};
+$('vtest').onclick=()=>speak('Hello, how are you?');
+fillVoices();
+$('q').oninput=()=>{shown=100;renderList()};
+$('more').onclick=()=>{shown+=100;renderList()};
+$('sPool').onchange=e=>{$('rangeBox').hidden=e.target.value!=='range'};
+$('aEn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('aCs').focus()}});
+$('strict').onchange=e=>{st.strict=e.target.checked;save()};
+$('addF').onsubmit=e=>{e.preventDefault();const en=$('aEn').value.trim(),cs=$('aCs').value.trim();if(!en||!cs)return;st.words.push({id:st.nid++,en,cs,ok:0,bad:0,t:Date.now()});save();$('aEn').value=$('aCs').value='';$('aEn').focus();renderList()};
+$('bulkAdd').onclick=()=>{let n=0;$('bulk').value.split('\n').forEach(l=>{l=l.trim();let m=l.match(/^(.+?)\s*(?:\t|;|=)\s*(.+)$/);if(!m){const k=Math.max(l.lastIndexOf(' - '),l.lastIndexOf(' – '));if(k>0)m=[0,l.slice(0,k),l.slice(k+3)]}if(m&&m[1].trim()&&m[2].trim()){st.words.push({id:st.nid++,en:m[1].trim(),cs:m[2].trim(),ok:0,bad:0,t:Date.now()});n++}});save();$('bulk').value='';renderList();toast(`Přidáno ${n} slovíček`,true)};
+$('copyAll').onclick=async()=>{const t=st.words.map(w=>`${w.en}\t${w.cs}`).join('\n');try{await navigator.clipboard.writeText(t);toast('Seznam zkopírován',true)}catch(e){$('bulk').value=t;$('bulk').select();toast('Seznam je v poli vlevo, zkopíruj ho',true)}};
+$('resetStats').onclick=()=>{last={type:'all',words:JSON.parse(JSON.stringify(st.words))};st.words.forEach(w=>{w.ok=0;w.bad=0});save();renderList();toast('Statistiky vynulovány')};
+$('restore').onclick=()=>{last={type:'all',words:st.words};const old=new Map(st.words.map(w=>[w.en.toLowerCase(),w]));st.words=DATA.map(([en,cs,pr,no])=>{const o=old.get(en.toLowerCase());return {id:o?o.id:st.nid++,en,cs,pr,no,ok:o?o.ok:0,bad:o?o.bad:0,t:0}});save();shown=100;renderList();toast('Obnoven původní seznam (statistiky zůstaly)')};
+$('clearAll').onclick=()=>{last={type:'all',words:st.words};st.words=[];st.cleared=true;save();renderList();toast('Seznam smazán')};
+let tt;
+function toast(t,noUndo){$('toastT').textContent=t;$('undo').style.display=noUndo?'none':'';$('toast').style.display='flex';clearTimeout(tt);tt=setTimeout(()=>$('toast').style.display='none',5000)}
+$('undo').onclick=()=>{if(!last)return;if(last.type==='one')st.words.splice(last.k,0,last.w);else st.words=last.words;last=null;save();renderList();$('toast').style.display='none'};
+
+/* záloha */
+$('backup').onclick=async()=>{
+  const d=new Date(),name=`slovicka-zaloha-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
+  const blob=new Blob([JSON.stringify(st)],{type:'application/json'});
+  try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Záloha slovíček'});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+};
+$('restoreBtn').onclick=()=>$('restoreFile').click();
+$('restoreFile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const d=JSON.parse(await f.text());if(!d||!Array.isArray(d.words))throw 0;
+    last={type:'all',words:st.words};
+    st.words=d.words.filter(w=>w&&typeof w.en==='string'&&typeof w.cs==='string').map(w=>({...w,ok:+w.ok||0,bad:+w.bad||0}));
+    st.nid=Math.max(st.nid,...st.words.map(w=>+w.id||0))+1;st.words.forEach(w=>{if(!w.id)w.id=st.nid++});
+    if(typeof d.strict==='boolean')st.strict=d.strict;st.data=DATA_VER;
+    save();shown=100;renderList();toast(`Obnoveno ${st.words.length} slovíček ze zálohy`);
+  }catch(err){toast('Tohle není platný soubor se zálohou.',true)}
+};
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+
+idle();
+}
+</script>
+</body>
+</html>

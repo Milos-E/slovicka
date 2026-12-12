@@ -1,0 +1,34 @@
+SLOVÍČKA – aplikace pro iPhone (webová aplikace na plochu)
+=========================================================
+
+Obsah složky
+- index.html ............ aplikace
+- examples.json ......... 7 175 vzorových vět
+- manifest.webmanifest .. název a ikona aplikace
+- sw.js ................. umožňuje běh bez internetu
+- icons/ ................ ikony
+
+1) Nahrání na internet (zdarma, GitHub Pages) – na počítači
+   a) Na github.com si založ účet (zdarma) a přihlas se.
+   b) Vpravo nahoře „+“ › New repository. Název: slovicka, nastav Public, Create repository.
+   c) Klikni na odkaz „uploading an existing file“ a přetáhni do okna VŠECHNY soubory
+      z této složky včetně složky icons. Dole klikni Commit changes.
+   d) Settings › Pages › Source: Deploy from a branch › Branch: main, složka / (root) › Save.
+   e) Za 1–2 minuty bude aplikace na adrese:
+      https://TVOJE-JMENO.github.io/slovicka/
+
+2) Instalace na iPhone
+   a) Otevři tu adresu v Safari.
+   b) Klepni na tlačítko Sdílet (čtvereček se šipkou) › Přidat na plochu.
+   c) Nech zapnuté „Otevřít jako webovou aplikaci“ a klepni Přidat.
+   d) Aplikaci spouštěj ikonou na ploše. Po prvním spuštění funguje i bez internetu.
+
+3) Dobré vědět
+- Slovíčka a statistiky se ukládají jen v telefonu. Aplikace na ploše má data
+  oddělená od Safari.
+- Občas si udělej zálohu: Moje slovíčka › Uložit zálohu (ulož do Souborů).
+  Na jiném zařízení ji nahraješ přes Obnovit ze zálohy.
+- Výslovnost používá anglický hlas iPhonu. Když chybí:
+  Nastavení › Zpřístupnění › Předčítání › Hlasy › English.
+- Při úpravě souborů zvyš v sw.js číslo verze (slovicka-v1 › slovicka-v2),
+  aby si telefon stáhl novou verzi.
