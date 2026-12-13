@@ -62,8 +62,6 @@ header .wrap{padding-top:max(14px,env(safe-area-inset-top))}
 #test{background:var(--blue2);color:#fff;padding:8px 0 56px}
 .setup{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:22px}
 .setup label{display:grid;gap:4px;font-size:13px;color:#cfd8ff}
-.rg{display:flex;gap:6px}.rg input{width:5.5em;min-height:44px;border-radius:10px;border:1px solid #4660d6;background:#14288a;color:#fff;padding:0 10px}
-#rangeBox{grid-column:1/-1}
 .extra{font-size:15px;color:var(--mut);margin:-6px 0 0}
 .more{display:block;margin:14px auto 0}
 .setup select{min-height:44px;border-radius:10px;border:1px solid #4660d6;background:#14288a;color:#fff;padding:0 10px}
@@ -85,6 +83,11 @@ header .wrap{padding-top:max(14px,env(safe-area-inset-top))}
 .mic.on{background:var(--red);border-color:var(--red);color:#fff;animation:pulse 1.2s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--red) 25%,transparent)}}
 .vhint{font-size:13px;color:var(--mut);margin:-6px 0 0}
+.nextb{min-height:56px;font-size:18px;width:100%}
+.judge{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.judge button{min-height:52px;color:#fff;font-weight:700;letter-spacing:.02em}
+.jok{background:var(--ok)}.jbad{background:var(--red)}
+.judge.set button{opacity:.45}.judge.set button[aria-pressed=true]{opacity:1;box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--ink)}
 .vhint:empty{display:none}
 .microw{display:flex;gap:10px;flex-wrap:wrap}
 .microw .mic{flex:1 1 100%}
@@ -148,8 +151,8 @@ header .wrap{padding-top:max(14px,env(safe-area-inset-top))}
 <section id="test"><div class="wrap">
   <div class="setup">
     <label>Směr<select id="sDir">
+      <option value="cs" selected>čeština → angličtina</option>
       <option value="en">angličtina → čeština</option>
-      <option value="cs">čeština → angličtina</option>
       <option value="mix">náhodně</option>
     </select></label>
     <label>Způsob<select id="sMode">
@@ -162,10 +165,8 @@ header .wrap{padding-top:max(14px,env(safe-area-inset-top))}
     <label>Která slova<select id="sPool">
       <option value="all">všechna</option>
       <option value="weak">jen ta, kde chybuji</option>
-      <option value="range">rozsah podle čísla</option>
       <option value="last" id="optLast">poslední přidaná</option>
     </select></label>
-    <label id="rangeBox" hidden>Od – do (č. slovíčka)<span class="rg"><input id="rFrom" type="number" inputmode="numeric" min="1" value="1"><input id="rTo" type="number" inputmode="numeric" min="1" value="50"></span></label>
     <button class="go" id="start">Začít test</button>
   </div>
 
@@ -215,7 +216,7 @@ td input:hover,td input:focus{border-color:var(--line);background:var(--bg)}
 </style>
 <section id="list"><div class="wrap">
   <h2>Moje slovíčka</h2>
-  <p class="lead">Seznam obsahuje 1 435 slovíček z tvého souboru ENGLISH a ukládá se v tomhle prohlížeči. Slovíčka můžeš upravovat, mazat i přidávat. Číslo vlevo slouží pro test podle rozsahu. Tlačítko Věty ukáže 5 vzorových vět s překladem a přečtením.</p>
+  <p class="lead">Seznam obsahuje 1 435 slovíček z tvého souboru ENGLISH a ukládá se v tomhle prohlížeči. Slovíčka můžeš upravovat, mazat i přidávat. Tlačítko Věty ukáže 5 vzorových vět s překladem a přečtením.</p>
 
   <div class="grid2">
     <div class="box">
@@ -1847,6 +1848,35 @@ function voiceDone(alts){
   if(good){$('ai').value=good;grade(true,good);return}
   $('ai').value=alts[0];hint('Zkontroluj, co jsem zapsal, a potvrď Zkontrolovat, nebo to řekni znovu.');
 }
+
+/* uložení rozdělaného testu */
+const RKEY='slovicka-run-v1';
+function saveRun(i){try{if(!run||run.done)return;
+  localStorage.setItem(RKEY,JSON.stringify({v:1,t:Date.now(),i,ok:run.ok,bad:run.bad,mode:run.mode,
+    q:run.q.map(x=>[x.w.id,x.d]),wrong:run.wrong.map(x=>[x.w.id,x.d])}))}catch(e){}}
+function clearRun(){try{localStorage.removeItem(RKEY)}catch(e){}}
+function loadRun(){try{const r=JSON.parse(localStorage.getItem(RKEY)||'null');if(!r||r.v!==1)return null;
+  const byId=new Map(st.words.map(w=>[w.id,w]));
+  const map=a=>a.map(([id,d])=>byId.has(id)?{w:byId.get(id),d}:null);
+  const q=map(r.q);const i=q.slice(0,r.i).filter(Boolean).length;const qq=q.filter(Boolean);
+  if(i>=qq.length){clearRun();return null}
+  return {q:qq,i,ok:r.ok,bad:r.bad,wrong:map(r.wrong).filter(Boolean),mode:r.mode,done:false,t:r.t}}catch(e){return null}}
+
+/* ruční hodnocení SPRÁVNĚ / ŠPATNĚ */
+function setJudge(v){const j=$('judge');if(!j)return;j.classList.add('set');$('jOk').setAttribute('aria-pressed',v===true);$('jBad').setAttribute('aria-pressed',v===false)}
+function judge(v){
+  if(!run)return;
+  if(!run.answered){grade(v,null,true);return}
+  run.noAuto=true;
+  if(run.verdict===v)return;
+  const cur=run.q[run.i],{w,d}=cur,right=d==='en'?w.cs:w.en;
+  if(v){run.bad--;w.bad=Math.max(0,w.bad-1);run.ok++;w.ok++;const k=run.wrong.lastIndexOf(cur);if(k>=0)run.wrong.splice(k,1)}
+  else{run.ok--;w.ok=Math.max(0,w.ok-1);run.bad++;w.bad++;run.wrong.push(cur)}
+  run.verdict=v;save();saveRun(run.i+1);setJudge(v);
+  const fb=$('fb');fb.className='fb '+(v?'good':'bad');
+  fb.innerHTML=v?`Uznáno jako správně. Odpověď: ${esc(right)}`:`Označeno jako špatně. Správně je: ${esc(right)}`;
+  $('sc').textContent=`${run.ok} ✓ · ${run.bad} ✗`;renderStats();
+}
 /* test */
 let run=null;
 function renderStats(){$('stOk').textContent=run?run.ok:0;$('stBad').textContent=run?run.bad:0;$('stTotal').textContent=st.words.length;
@@ -1854,6 +1884,14 @@ function renderStats(){$('stOk').textContent=run?run.ok:0;$('stBad').textContent
   $('mstat').textContent=active?'':`${st.words.length} slovíček v seznamu`}
 function idle(){
   const n=st.words.length;
+  const sv=loadRun();
+  if(sv){const left=sv.q.length-sv.i;
+    $('card').innerHTML=`<div class="dir">Rozdělaný test</div><div class="word">Pokračovat?</div>
+    <p style="margin:0;color:var(--mut)">Máš uložený test: hotovo ${sv.i} z ${sv.q.length} otázek (${sv.ok} ✓ · ${sv.bad} ✗), zbývá ${left}. Uloženo ${esc(new Date(sv.t).toLocaleString('cs-CZ',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}))}.</p>
+    <div class="row"><button class="go" id="resume">Pokračovat v testu</button><button class="ghost" id="drop">Zahodit a začít nový</button></div>`;
+    $('resume').onclick=()=>{run=sv;ask()};
+    $('drop').onclick=()=>{clearRun();idle()};
+    renderStats();return}
   $('card').innerHTML=`<div class="dir">Připraveno</div><div class="word">${n?'Pojď na to':'Seznam je prázdný'}</div>
   <p style="margin:0;color:var(--mut)">${n?`V seznamu máš ${n} slovíček. Nastav si test nahoře a klikni na <b>Začít test</b>.`:'Nejdřív si v záložce Moje slovíčka přidej pár slov.'}</p>
   <div class="row">${n?'<button class="go" id="st2">Začít test</button>':'<button class="blue" id="goList">Přidat slovíčka</button>'}</div>`;
@@ -1865,8 +1903,7 @@ function start(){
   const p=$('sPool').value;
   if(p==='weak')pool=pool.filter(w=>w.bad>0).sort((a,b)=>(b.bad-b.ok)-(a.bad-a.ok));
   if(p==='last')pool.sort((a,b)=>b.t-a.t),pool=pool.slice(0,20);
-  if(p==='range'){const a=Math.max(1,+$('rFrom').value||1),b=Math.max(a,+$('rTo').value||a);pool=pool.slice(a-1,b)}
-  if(!pool.length){$('card').innerHTML=`<div class="dir">Nic k procvičení</div><div class="word">Žádné chyby</div><p style="margin:0;color:var(--mut)">${p==='range'?'V tomhle rozsahu nejsou žádná slovíčka.':'Zatím nemáš slova, ve kterých jsi chyboval. Zkus test se všemi slovy.'}</p>`;return}
+  if(!pool.length){$('card').innerHTML=`<div class="dir">Nic k procvičení</div><div class="word">Žádné chyby</div><p style="margin:0;color:var(--mut)">Zatím nemáš slova, ve kterých jsi chyboval. Zkus test se všemi slovy.</p>`;return}
   pool=p==='weak'?pool:shuffle(pool);
   const c=+$('sCount').value;if(c)pool=pool.slice(0,c);
   if(p==='weak')shuffle(pool);
@@ -1876,6 +1913,7 @@ function start(){
 function ask(){
   renderStats();
   if(run.i>=run.q.length)return finish();
+  saveRun(run.i);
   const {w,d}=run.q[run.i];run.answered=false;
   const prompt=d==='en'?w.en:w.cs;
   const pct=run.i/run.q.length*100;
@@ -1890,33 +1928,37 @@ function ask(){
   <div class="bar"><i style="width:${pct}%"></i></div>
   <div class="dir">${d==='en'?'Přelož do češtiny':'Přelož do angličtiny'}</div>
   <div class="word">${esc(prompt)}${d==='en'&&canSpeak?'<button class="say" id="say">▶ přehrát</button>':''}</div>
-  ${body}<div class="fb" id="fb"></div>
-  <div class="row"><button class="ghost" id="skip">Nevím</button><button class="ghost" id="stop">Ukončit</button></div>`;
+  ${body}<div class="judge" id="judge"><button type="button" class="jok" id="jOk" aria-pressed="false">SPRÁVNĚ</button><button type="button" class="jbad" id="jBad" aria-pressed="false">ŠPATNĚ</button></div><div class="fb" id="fb"></div>
+  <div class="row"><button class="ghost" id="skip">Nevím</button><button class="ghost" id="later">Odložit</button><button class="ghost" id="stop">Ukončit</button></div>`;
   if(matchMedia('(max-width:700px)').matches)$('card').scrollIntoView({block:'start',behavior:'auto'});
   if($('say'))$('say').onclick=()=>speak(w.en);
   $('skip').onclick=()=>{if(!run.answered)grade(false,'')};
   $('stop').onclick=finish;
+  run.noAuto=false;run.verdict=null;
+  $('jOk').onclick=()=>judge(true);$('jBad').onclick=()=>judge(false);
+  $('later').onclick=()=>{voiceStop();saveRun(run.answered?run.i+1:run.i);run=null;idle();toast('Test je uložený, můžeš v něm kdykoli pokračovat.',true)};
   if(run.mode==='choice')$('card').querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{if(run.answered)return;const field=d==='en'?'cs':'en';grade(run.opts[b.dataset.k]===w[field],b)});
   else{$('af').onsubmit=e=>{e.preventDefault();voiceStop();if(run.answered)return next();const v=$('ai').value;if(!v.trim())return;grade(isRight(v,d==='en'?w.cs:w.en),v)};if(!matchMedia('(max-width:700px)').matches)$('ai').focus()}
   setupMic();
 }
-function grade(ok,given){
+function grade(ok,given,self){
   voiceStop();if($('mic'))$('mic').hidden=true;if($('vhint'))$('vhint').textContent='';
   const {w,d}=run.q[run.i];run.answered=true;
   const right=d==='en'?w.cs:w.en;
-  ok?(run.ok++,w.ok++):(run.bad++,w.bad++,run.wrong.push(run.q[run.i]));save();
+  ok?(run.ok++,w.ok++):(run.bad++,w.bad++,run.wrong.push(run.q[run.i]));save();saveRun(run.i+1);
   const fb=$('fb');fb.className='fb '+(ok?'good':'bad');
   const extra=[w.pr?'výslovnost: '+esc(w.pr):'',w.no?esc(w.no):''].filter(Boolean).join(' · ');
-  fb.innerHTML=ok?`Správně! ${variants(right).length>1?'<span style="font-weight:400">('+esc(right)+')</span>':''}`:`Správně je: ${esc(right)}`;
+  run.verdict=ok;setJudge(ok);
+  fb.innerHTML=self?(ok?`Hodnotíš: správně. Odpověď: ${esc(right)}`:`Hodnotíš: špatně. Správně je: ${esc(right)}`):ok?`Správně! ${variants(right).length>1?'<span style="font-weight:400">('+esc(right)+')</span>':''}`:`Správně je: ${esc(right)}`;
   fb.insertAdjacentHTML('afterend',exHTML(w));bindEx($('card'));
   if(extra)fb.insertAdjacentHTML('afterend',`<p class="extra">${extra}</p>`);
   if(run.mode==='choice'){$('card').querySelectorAll('.opts button').forEach(b=>{const field=d==='en'?'cs':'en';if(run.opts[b.dataset.k]===w[field])b.classList.add('good');else if(b===given)b.classList.add('bad');b.disabled=true})}
   else{$('ai').readOnly=true;$('card').querySelector('.chk').textContent='Další →';$('ai').focus()}
   $('sc').textContent=`${run.ok} ✓ · ${run.bad} ✗`;
-  if(run.mode==='choice'){$('skip').textContent='Další →';$('skip').onclick=next}else $('skip').remove();
+  $('skip').remove();
+  if(run.mode==='choice'){fb.insertAdjacentHTML('afterend','<button type="button" class="go nextb" id="nextB">DALŠÍ →</button>');$('nextB').onclick=next;$('nextB').focus({preventScroll:true})}
   if(d==='cs'&&canSpeak&&pickVoice())speak(w.en);
   renderStats();
-  if(run.mode==='choice'&&ok)setTimeout(()=>{if(run&&run.answered&&run.q[run.i]&&run.q[run.i].w===w)next()},900);
 }
 function next(){run.i++;ask()}
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&run&&run.answered&&run.mode==='choice'){e.preventDefault();next()}});
@@ -1927,7 +1969,7 @@ function finish(){
   <p style="margin:0">${run.ok} správně z ${n} zodpovězených. ${pct===100&&n?'Bez jediné chyby, výborně.':pct>=80?'Moc dobré.':n?'Chce to ještě procvičit.':''}</p>
   ${wrong.length?`<div><b>Chyby:</b><ul>${wrong.map(x=>`<li>${esc(x.w.en)} – ${esc(x.w.cs)}</li>`).join('')}</ul></div>`:''}
   <div class="row">${wrong.length?'<button class="go" id="again">Zopakovat chyby</button>':''}<button class="blue" id="newT">Nový test</button></div>`;
-  run.done=true;
+  run.done=true;clearRun();
   if($('again'))$('again').onclick=()=>{run={q:shuffle(wrong.map(x=>({...x}))),i:0,ok:0,bad:0,wrong:[],mode:run.mode,done:false};ask()};
   $('newT').onclick=start;
   renderStats();
@@ -1958,7 +2000,6 @@ $('vtest').onclick=()=>speak('Hello, how are you?');
 fillVoices();
 $('q').oninput=()=>{shown=100;renderList()};
 $('more').onclick=()=>{shown+=100;renderList()};
-$('sPool').onchange=e=>{$('rangeBox').hidden=e.target.value!=='range'};
 $('aEn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('aCs').focus()}});
 $('strict').onchange=e=>{st.strict=e.target.checked;save()};
 $('addF').onsubmit=e=>{e.preventDefault();const en=$('aEn').value.trim(),cs=$('aCs').value.trim();if(!en||!cs)return;st.words.push({id:st.nid++,en,cs,ok:0,bad:0,t:Date.now()});save();$('aEn').value=$('aCs').value='';$('aEn').focus();renderList()};
