@@ -84,6 +84,7 @@ header .wrap{padding-top:max(14px,env(safe-area-inset-top))}
 @keyframes pulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--red) 25%,transparent)}}
 .vhint{font-size:13px;color:var(--mut);margin:-6px 0 0}
 .nextb{min-height:56px;font-size:18px;width:100%}
+.selfq{margin:0;color:var(--mut)}
 .judge{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .judge button{min-height:52px;color:#fff;font-weight:700;letter-spacing:.02em}
 .jok{background:var(--ok)}.jbad{background:var(--red)}
@@ -158,6 +159,7 @@ header .wrap{padding-top:max(14px,env(safe-area-inset-top))}
     <label>Způsob<select id="sMode">
       <option value="type">psát odpověď</option>
       <option value="choice">vybrat ze 4 možností</option>
+      <option value="self">hodnotit sám: správně / špatně</option>
     </select></label>
     <label>Počet<select id="sCount">
       <option>10</option><option selected>20</option><option>50</option><option value="0">všechna</option>
@@ -1918,7 +1920,9 @@ function ask(){
   const prompt=d==='en'?w.en:w.cs;
   const pct=run.i/run.q.length*100;
   let body;
-  if(run.mode==='choice'){
+  if(run.mode==='self'){
+    body=`<p class="selfq">Řekni si odpověď nahlas nebo v duchu a pak se ohodnoť. Správná odpověď se ukáže po hodnocení.</p>`;
+  }else if(run.mode==='choice'){
     const field=d==='en'?'cs':'en';
     const others=shuffle(st.words.filter(x=>x.id!==w.id&&x[field]!==w[field])).slice(0,3).map(x=>x[field]);
     run.opts=shuffle([w[field],...others]);
@@ -1928,17 +1932,17 @@ function ask(){
   <div class="bar"><i style="width:${pct}%"></i></div>
   <div class="dir">${d==='en'?'Přelož do češtiny':'Přelož do angličtiny'}</div>
   <div class="word">${esc(prompt)}${d==='en'&&canSpeak?'<button class="say" id="say">▶ přehrát</button>':''}</div>
-  ${body}<div class="judge" id="judge"><button type="button" class="jok" id="jOk" aria-pressed="false">SPRÁVNĚ</button><button type="button" class="jbad" id="jBad" aria-pressed="false">ŠPATNĚ</button></div><div class="fb" id="fb"></div>
-  <div class="row"><button class="ghost" id="skip">Nevím</button><button class="ghost" id="later">Odložit</button><button class="ghost" id="stop">Ukončit</button></div>`;
+  ${body}${run.mode==='self'?'<div class="judge" id="judge"><button type="button" class="jok" id="jOk" aria-pressed="false">SPRÁVNĚ</button><button type="button" class="jbad" id="jBad" aria-pressed="false">ŠPATNĚ</button></div>':''}<div class="fb" id="fb"></div>
+  <div class="row">${run.mode==='self'?'':'<button class="ghost" id="skip">Nevím</button>'}<button class="ghost" id="later">Odložit</button><button class="ghost" id="stop">Ukončit</button></div>`;
   if(matchMedia('(max-width:700px)').matches)$('card').scrollIntoView({block:'start',behavior:'auto'});
   if($('say'))$('say').onclick=()=>speak(w.en);
-  $('skip').onclick=()=>{if(!run.answered)grade(false,'')};
+  if($('skip'))$('skip').onclick=()=>{if(!run.answered)grade(false,'')};
   $('stop').onclick=finish;
   run.noAuto=false;run.verdict=null;
-  $('jOk').onclick=()=>judge(true);$('jBad').onclick=()=>judge(false);
+  if($('jOk')){$('jOk').onclick=()=>judge(true);$('jBad').onclick=()=>judge(false)}
   $('later').onclick=()=>{voiceStop();saveRun(run.answered?run.i+1:run.i);run=null;idle();toast('Test je uložený, můžeš v něm kdykoli pokračovat.',true)};
   if(run.mode==='choice')$('card').querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{if(run.answered)return;const field=d==='en'?'cs':'en';grade(run.opts[b.dataset.k]===w[field],b)});
-  else{$('af').onsubmit=e=>{e.preventDefault();voiceStop();if(run.answered)return next();const v=$('ai').value;if(!v.trim())return;grade(isRight(v,d==='en'?w.cs:w.en),v)};if(!matchMedia('(max-width:700px)').matches)$('ai').focus()}
+  else if(run.mode==='type'||!run.mode){$('af').onsubmit=e=>{e.preventDefault();voiceStop();if(run.answered)return next();const v=$('ai').value;if(!v.trim())return;grade(isRight(v,d==='en'?w.cs:w.en),v)};if(!matchMedia('(max-width:700px)').matches)$('ai').focus()}
   setupMic();
 }
 function grade(ok,given,self){
@@ -1953,15 +1957,15 @@ function grade(ok,given,self){
   fb.insertAdjacentHTML('afterend',exHTML(w));bindEx($('card'));
   if(extra)fb.insertAdjacentHTML('afterend',`<p class="extra">${extra}</p>`);
   if(run.mode==='choice'){$('card').querySelectorAll('.opts button').forEach(b=>{const field=d==='en'?'cs':'en';if(run.opts[b.dataset.k]===w[field])b.classList.add('good');else if(b===given)b.classList.add('bad');b.disabled=true})}
-  else{$('ai').readOnly=true;$('card').querySelector('.chk').textContent='Další →';$('ai').focus()}
+  else if($('ai')){$('ai').readOnly=true;$('card').querySelector('.chk').textContent='Další →';$('ai').focus()}
   $('sc').textContent=`${run.ok} ✓ · ${run.bad} ✗`;
-  $('skip').remove();
-  if(run.mode==='choice'){fb.insertAdjacentHTML('afterend','<button type="button" class="go nextb" id="nextB">DALŠÍ →</button>');$('nextB').onclick=next;$('nextB').focus({preventScroll:true})}
+  if($('skip'))$('skip').remove();
+  if(run.mode!=='type'){fb.insertAdjacentHTML('afterend','<button type="button" class="go nextb" id="nextB">DALŠÍ →</button>');$('nextB').onclick=next;$('nextB').focus({preventScroll:true})}
   if(d==='cs'&&canSpeak&&pickVoice())speak(w.en);
   renderStats();
 }
 function next(){run.i++;ask()}
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&run&&run.answered&&run.mode==='choice'){e.preventDefault();next()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&run&&run.answered&&run.mode!=='type'){e.preventDefault();next()}});
 function finish(){
   const n=run.ok+run.bad,pct=n?Math.round(run.ok/n*100):0;
   const wrong=[...new Map(run.wrong.map(x=>[x.w.id,x])).values()];
