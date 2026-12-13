@@ -1,5 +1,5 @@
 // Offline cache. Při změně souborů zvyš číslo verze.
-const CACHE = 'slovicka-v8';
+const CACHE = 'slovicka-v9';
 const CORE = ['./', 'index.html', 'examples.json', 'manifest.webmanifest',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 

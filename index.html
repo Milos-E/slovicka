@@ -85,6 +85,10 @@ header .wrap{padding-top:max(14px,env(safe-area-inset-top))}
 .vhint{font-size:13px;color:var(--mut);margin:-6px 0 0}
 .nextb{min-height:56px;font-size:18px;width:100%}
 .selfq{margin:0;color:var(--mut)}
+.revb{min-height:52px;width:100%;background:var(--blue);color:#fff;font-weight:700;letter-spacing:.02em}
+.reveal{border:2px dashed var(--blue);border-radius:12px;padding:12px 14px;font-size:20px;font-weight:600;display:flex;align-items:center;gap:10px;flex-wrap:wrap;overflow-wrap:anywhere}
+.reveal[hidden]{display:none}
+.reveal small{display:block;width:100%;font-size:14px;font-weight:400;color:var(--mut)}
 .judge{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .judge button{min-height:52px;color:#fff;font-weight:700;letter-spacing:.02em}
 .jok{background:var(--ok)}.jbad{background:var(--red)}
@@ -1879,6 +1883,16 @@ function judge(v){
   fb.innerHTML=v?`Uznáno jako správně. Odpověď: ${esc(right)}`:`Označeno jako špatně. Správně je: ${esc(right)}`;
   $('sc').textContent=`${run.ok} ✓ · ${run.bad} ✗`;renderStats();
 }
+
+/* ODKRÝT – ukáže odpověď před hodnocením */
+function reveal(){
+  if(!run||run.answered||run.revealed)return;
+  const {w,d}=run.q[run.i],right=d==='en'?w.cs:w.en;run.revealed=true;
+  const extra=[w.pr?'výslovnost: '+esc(w.pr):'',w.no?esc(w.no):''].filter(Boolean).join(' · ');
+  const r=$('reveal');r.innerHTML=`<span>${esc(right)}</span>${d==='cs'&&canSpeak?'<button class="say" id="say2">▶ přehrát</button>':''}${extra?`<small>${extra}</small>`:''}`;r.hidden=false;
+  $('revB').hidden=true;if($('say2'))$('say2').onclick=()=>speak(w.en);
+  if(d==='cs'&&canSpeak&&pickVoice())speak(w.en);
+}
 /* test */
 let run=null;
 function renderStats(){$('stOk').textContent=run?run.ok:0;$('stBad').textContent=run?run.bad:0;$('stTotal').textContent=st.words.length;
@@ -1921,7 +1935,7 @@ function ask(){
   const pct=run.i/run.q.length*100;
   let body;
   if(run.mode==='self'){
-    body=`<p class="selfq">Řekni si odpověď nahlas nebo v duchu a pak se ohodnoť. Správná odpověď se ukáže po hodnocení.</p>`;
+    body=`<p class="selfq">Řekni si odpověď nahlas nebo v duchu, klepni na ODKRÝT a pak se ohodnoť.</p><button type="button" class="revb" id="revB">ODKRÝT</button><div class="reveal" id="reveal" hidden></div>`;
   }else if(run.mode==='choice'){
     const field=d==='en'?'cs':'en';
     const others=shuffle(st.words.filter(x=>x.id!==w.id&&x[field]!==w[field])).slice(0,3).map(x=>x[field]);
@@ -1940,6 +1954,7 @@ function ask(){
   $('stop').onclick=finish;
   run.noAuto=false;run.verdict=null;
   if($('jOk')){$('jOk').onclick=()=>judge(true);$('jBad').onclick=()=>judge(false)}
+  run.revealed=false;if($('revB'))$('revB').onclick=reveal;
   $('later').onclick=()=>{voiceStop();saveRun(run.answered?run.i+1:run.i);run=null;idle();toast('Test je uložený, můžeš v něm kdykoli pokračovat.',true)};
   if(run.mode==='choice')$('card').querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{if(run.answered)return;const field=d==='en'?'cs':'en';grade(run.opts[b.dataset.k]===w[field],b)});
   else if(run.mode==='type'||!run.mode){$('af').onsubmit=e=>{e.preventDefault();voiceStop();if(run.answered)return next();const v=$('ai').value;if(!v.trim())return;grade(isRight(v,d==='en'?w.cs:w.en),v)};if(!matchMedia('(max-width:700px)').matches)$('ai').focus()}
@@ -1961,7 +1976,8 @@ function grade(ok,given,self){
   $('sc').textContent=`${run.ok} ✓ · ${run.bad} ✗`;
   if($('skip'))$('skip').remove();
   if(run.mode!=='type'){fb.insertAdjacentHTML('afterend','<button type="button" class="go nextb" id="nextB">DALŠÍ →</button>');$('nextB').onclick=next;$('nextB').focus({preventScroll:true})}
-  if(d==='cs'&&canSpeak&&pickVoice())speak(w.en);
+  if(d==='cs'&&canSpeak&&pickVoice()&&!run.revealed)speak(w.en);
+  if($('revB'))$('revB').remove();if($('reveal'))$('reveal').remove();
   renderStats();
 }
 function next(){run.i++;ask()}
