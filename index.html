@@ -44,7 +44,7 @@ header .wrap{padding-top:max(14px,env(safe-area-inset-top))}
 @media(max-width:700px){
   header .wrap{padding-block:max(10px,env(safe-area-inset-top)) 6px}
   header h1{font-size:20px}
-  nav{position:fixed;z-index:8;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:6px 10px calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr;gap:8px;box-shadow:0 -6px 20px #0002}
+  nav{position:fixed;z-index:8;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:6px 10px calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;box-shadow:0 -6px 20px #0002}
   nav button{color:var(--mut);min-height:50px;font-size:15px}
   nav button[aria-current=true]{background:var(--blue);color:#fff}
   body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
@@ -55,6 +55,7 @@ header .wrap{padding-top:max(14px,env(safe-area-inset-top))}
   <nav>
     <button id="tabTest" aria-current="true">Zkoušení</button>
     <button id="tabList">Moje slovíčka</button>
+    <button id="tabGram">Gramatika</button>
   </nav>
 </div></header>
 
@@ -220,6 +221,37 @@ td input:hover,td input:focus{border-color:var(--line);background:var(--bg)}
 .toast button{background:var(--red);color:#fff;min-height:36px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;color:var(--mut)}}
 </style>
+<style>
+#gram{padding:28px 0 40px;display:none}
+#gram h2{font-size:clamp(28px,5vw,40px);margin-bottom:6px}
+.gfil{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}
+.gfil button{min-height:40px;background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.gfil button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.glist{display:grid;gap:10px}
+.gitem{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);color:var(--ink);padding:12px 14px;min-height:64px;font-weight:600}
+.gnum{font:800 20px Archivo,sans-serif;color:light-dark(#1f3fbf,#9db0ff);min-width:1.6em}
+.gmeta{display:block;font-size:13px;color:var(--mut);font-weight:400;margin-top:2px}
+.glv{font:700 11px Inter,sans-serif;border-radius:6px;padding:3px 7px;background:#4a63d9;color:#fff;white-space:nowrap}
+.gok{color:var(--ok)}
+.gch{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:10px}
+.gback{justify-self:start;background:transparent;color:light-dark(#1f3fbf,#9db0ff);padding:0;min-height:40px}
+.gbody{display:grid;gap:4px}
+.gbody p,.gbody li{max-width:72ch;margin:6px 0}
+.gbody ul{margin:4px 0;padding-left:20px}
+.gbody em{font-style:normal;font-weight:600;color:light-dark(#1f3fbf,#9db0ff)}
+.gbody table{font-size:15px;margin:6px 0;min-width:520px}
+.gbody .scroll table{border-radius:10px}
+.gbody .scroll{margin:4px 0}
+.gx{display:grid;gap:8px;margin:6px 0}
+.gtools{display:flex;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px}
+.gtools button{flex:1 1 200px}
+.gnav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.gnav button{background:transparent;border:1px solid var(--line);color:var(--ink);font-weight:500;font-size:14px}
+.word.sent{font-size:clamp(22px,5.5vw,32px);line-height:1.2}
+@media(max-width:700px){#gram{padding:18px 0 24px}.gch{padding:16px}nav button{font-size:14px;padding:0 6px}}
+</style>
+<section id="gram"><div class="wrap" id="gramIn"></div></section>
+
 <section id="list"><div class="wrap">
   <h2>Moje slovíčka</h2>
   <p class="lead">Seznam obsahuje 1 435 slovíček z tvého souboru ENGLISH a ukládá se v tomhle prohlížeči. Slovíčka můžeš upravovat, mazat i přidávat. Tlačítko Věty ukáže 5 vzorových vět s překladem a přečtením.</p>
@@ -1733,7 +1765,10 @@ const norm=s=>{s=s.toLowerCase().trim().replace(/\s+/g,' ').replace(/^(to|a|an|t
 const variants=s=>{const t=s.replace(/\(.*?\)/g,'');const out=t.split(/[,/;]/);
   if(/ - /.test(t)){const parts=t.split(' - ');out.push(parts[0]);out.push(...parts[0].split(/[,/;]/));out.push(t)}
   return [...new Set(out.map(x=>x.trim()).filter(Boolean))]};
-const isRight=(given,target)=>{const g=norm(given);return g&&variants(target).some(v=>norm(v)===g)};
+const SNORM=s=>{s=' '+String(s).toLowerCase().replace(/[’‘]/g,"'")+' ';
+  s=s.replace(/won't/g,'will not').replace(/can't/g,'cannot').replace(/n't/g,' not').replace(/'m\b/g,' am').replace(/'re\b/g,' are').replace(/'ll\b/g,' will').replace(/'ve\b/g,' have').replace(/'d\b/g,' would').replace(/'s\b/g,' is');
+  s=s.replace(/[^\p{L}\p{N}]+/gu,' ').replace(/\s+/g,' ').trim();return st.strict?s:s.normalize('NFD').replace(/[\u0300-\u036f]/g,'')};
+const isRight=(given,target,sent)=>{if(sent){const g=SNORM(given);return !!g&&String(target).split(' / ').some(t=>SNORM(t)===g)}const g=norm(given);return g&&variants(target).some(v=>norm(v)===g)};
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
 /* výslovnost */
@@ -1767,8 +1802,8 @@ function fillVoices(){
 if(canSpeak){loadVoices();try{speechSynthesis.addEventListener('voiceschanged',loadVoices)}catch(e){speechSynthesis.onvoiceschanged=loadVoices}}
 
 /* taby */
-const show=w=>{$('test').style.display=w==='test'?'block':'none';$('list').style.display=w==='list'?'block':'none';$('tabTest').setAttribute('aria-current',w==='test');$('tabList').setAttribute('aria-current',w==='list');if(w==='list')renderList();else{renderStats();if(!run)idle()}};
-$('tabTest').onclick=()=>show('test');$('tabList').onclick=()=>show('list');
+const show=w=>{['test','list','gram'].forEach(k=>$(k).style.display=w===k?'block':'none');$('tabTest').setAttribute('aria-current',w==='test');$('tabList').setAttribute('aria-current',w==='list');$('tabGram').setAttribute('aria-current',w==='gram');if(w==='list')renderList();else if(w==='gram')renderGram();else{renderStats();if(!run)idle()}window.scrollTo(0,0)};
+$('tabTest').onclick=()=>show('test');$('tabList').onclick=()=>show('list');$('tabGram').onclick=()=>{gOpen=null;show('gram')};
 
 
 /* vzorové věty */
@@ -1847,10 +1882,10 @@ function voiceDone(alts){
   alts=(alts||[]).map(a=>a.trim()).filter(Boolean);if(!alts.length||!run||run.answered)return;
   const {w,d}=run.q[run.i];const target=d==='en'?w.cs:w.en;
   if(run.mode==='choice'){const field=d==='en'?'cs':'en';
-    const k=run.opts.findIndex(o=>alts.some(a=>isRight(a,o)));
+    const k=run.opts.findIndex(o=>alts.some(a=>isRight(a,o,w.sent)));
     if(k<0){hint('Slyším „'+alts[0]+'“, ale to není žádná z možností. Klepni na odpověď, nebo to zkus znovu.');return}
     $('card').querySelector(`.opts button[data-k="${k}"]`).click();return}
-  const good=alts.find(a=>isRight(a,target));
+  const good=alts.find(a=>isRight(a,target,w.sent));
   if(good){$('ai').value=good;grade(true,good);return}
   $('ai').value=alts[0];hint('Zkontroluj, co jsem zapsal, a potvrď Zkontrolovat, nebo to řekni znovu.');
 }
@@ -1859,14 +1894,15 @@ function voiceDone(alts){
 const RKEY='slovicka-run-v1';
 function saveRun(i){try{if(!run||run.done)return;
   localStorage.setItem(RKEY,JSON.stringify({v:1,t:Date.now(),i,ok:run.ok,bad:run.bad,mode:run.mode,
-    q:run.q.map(x=>[x.w.id,x.d]),wrong:run.wrong.map(x=>[x.w.id,x.d])}))}catch(e){}}
+    gram:run.gram||null,q:run.q.map(x=>[x.w.id,x.d]),wrong:run.wrong.map(x=>[x.w.id,x.d])}))}catch(e){}}
 function clearRun(){try{localStorage.removeItem(RKEY)}catch(e){}}
 function loadRun(){try{const r=JSON.parse(localStorage.getItem(RKEY)||'null');if(!r||r.v!==1)return null;
-  const byId=new Map(st.words.map(w=>[w.id,w]));
+  if(r.gram&&!GRAM)return null;
+  const byId=new Map(st.words.map(w=>[w.id,w]));GALL.forEach(w=>byId.set(w.id,w));
   const map=a=>a.map(([id,d])=>byId.has(id)?{w:byId.get(id),d}:null);
   const q=map(r.q);const i=q.slice(0,r.i).filter(Boolean).length;const qq=q.filter(Boolean);
   if(i>=qq.length){clearRun();return null}
-  return {q:qq,i,ok:r.ok,bad:r.bad,wrong:map(r.wrong).filter(Boolean),mode:r.mode,done:false,t:r.t}}catch(e){return null}}
+  return {q:qq,i,ok:r.ok,bad:r.bad,wrong:map(r.wrong).filter(Boolean),mode:r.mode,done:false,t:r.t,gram:r.gram||null}}catch(e){return null}}
 
 /* ruční hodnocení SPRÁVNĚ / ŠPATNĚ */
 function setJudge(v){const j=$('judge');if(!j)return;j.classList.add('set');$('jOk').setAttribute('aria-pressed',v===true);$('jBad').setAttribute('aria-pressed',v===false)}
@@ -1892,6 +1928,56 @@ function reveal(){
   const r=$('reveal');r.innerHTML=`<span>${esc(right)}</span>${d==='cs'&&canSpeak?'<button class="say" id="say2">▶ přehrát</button>':''}${extra?`<small>${extra}</small>`:''}`;r.hidden=false;
   $('revB').hidden=true;if($('say2'))$('say2').onclick=()=>speak(w.en);
   if(d==='cs'&&canSpeak&&pickVoice())speak(w.en);
+}
+
+/* gramatika */
+let GRAM=null,GALL=[],gOpen=null,gLv='';
+if(!st.gram)st.gram={};
+fetch('grammar.json').then(r=>r.json()).then(g=>{GRAM=g;GALL=[];
+  g.forEach(c=>{const sent=c.ex.length>0;c.items=(sent?c.ex:c.prac).map((x,k)=>({id:`g${c.id}-${k}`,en:x[0],cs:x[1],ok:0,bad:0,sent,gch:c.id}));GALL.push(...c.items)});
+  if($('gram').style.display==='block')renderGram();
+  if(!run&&$('test').style.display!=='none')idle();
+}).catch(()=>{GRAM=[];if($('gram').style.display==='block')renderGram()});
+const lvMatch=(c,l)=>!l||c.level.includes(l);
+function renderGram(){
+  const box=$('gramIn');
+  if(!GRAM){box.innerHTML='<h2>Gramatika</h2><p class="lead">Načítám kapitoly…</p>';return}
+  if(!GRAM.length){box.innerHTML='<h2>Gramatika</h2><p class="lead">Gramatiku se nepodařilo načíst. Zkus to znovu s připojením k internetu.</p>';return}
+  const c=gOpen&&GRAM.find(x=>x.id===gOpen);
+  if(c)return renderChapter(c);
+  const done=GRAM.filter(x=>st.gram[x.id]&&st.gram[x.id].done).length;
+  box.innerHTML=`<h2>Gramatika</h2><p class="lead">${GRAM.length} kapitol od úrovně A1 po B2, prostudováno ${done}. Každá kapitola má výklad, příkladové věty s překladem a procvičení.</p>
+  <div class="gfil" role="group" aria-label="Úroveň">${['','A1','A2','B1','B2'].map(l=>`<button data-l="${l}" aria-pressed="${gLv===l}">${l||'Vše'}</button>`).join('')}</div>
+  <div class="glist">${GRAM.filter(x=>lvMatch(x,gLv)).map(x=>{const g=st.gram[x.id]||{};const meta=[g.done?'<span class="gok">✓ prostudováno</span>':'',g.best!=null?`nejlepší procvičení ${g.best} %`:'',x.items.length?`${x.items.length} vět`:''].filter(Boolean).join(' · ');
+    return `<button class="gitem" data-id="${x.id}"><span class="gnum">${x.id}</span><span>${esc(x.title)}${meta?`<span class="gmeta">${meta}</span>`:''}</span><span class="glv">${esc(x.level)}</span></button>`}).join('')}</div>`;
+  box.querySelectorAll('.gfil button').forEach(b=>b.onclick=()=>{gLv=b.dataset.l;renderGram()});
+  box.querySelectorAll('.gitem').forEach(b=>b.onclick=()=>{gOpen=+b.dataset.id;renderGram();window.scrollTo(0,0)});
+}
+function renderChapter(c){
+  const box=$('gramIn'),g=st.gram[c.id]||{},i=GRAM.indexOf(c),prev=GRAM[i-1],nxt=GRAM[i+1];
+  const exList=c.ex.map((x,k)=>`<div class="ex"><span class="lv">${k+1}</span><p data-k="${k}">${esc(x[0])}<span class="cz" hidden>${esc(x[1])}</span></p>${canSpeak?`<button data-say="${k}" aria-label="přečíst větu">▶</button>`:''}</div>`).join('')+
+    (c.ex.length?`<div class="exbar"><button data-all="1">Zobrazit všechny překlady</button>${canSpeak?'<button data-sayall="1">▶ Přečíst všechny</button>':''}</div>`:'');
+  box.innerHTML=`<div class="gch"><button class="gback" id="gBack">← Všechny kapitoly</button>
+  <h2>${c.id}. ${esc(c.title)}</h2><div><span class="glv">${esc(c.level)}</span></div>
+  <div class="gbody">${c.html.replace('<div class="gx"></div>',`<div class="gx">${exList}</div>`)}</div>
+  <div class="gtools">${c.items.length?`<button class="go" id="gPrac">Procvičit (${c.items.length} ${c.ex.length?'vět':'sloves'})</button>`:''}<button class="ghost" id="gDone">${g.done?'✓ Prostudováno':'Označit jako prostudované'}</button></div>
+  ${g.best!=null?`<p class="small">Poslední procvičení ${g.last} %, nejlepší ${g.best} %. Procvičuje se ve směru a způsobu nastaveném v záložce Zkoušení.</p>`:c.items.length?'<p class="small">Procvičuje se ve směru a způsobu nastaveném v záložce Zkoušení. Pro celé věty se hodí výběr ze 4 možností nebo hodnocení sám.</p>':''}
+  <div class="gnav">${prev?`<button id="gPrev">← ${prev.id}. ${esc(prev.title)}</button>`:'<span></span>'}${nxt?`<button id="gNext">${nxt.id}. ${esc(nxt.title)} →</button>`:''}</div></div>`;
+  $('gBack').onclick=()=>{gOpen=null;renderGram()};
+  if($('gPrev'))$('gPrev').onclick=()=>{gOpen=prev.id;renderGram();window.scrollTo(0,0)};
+  if($('gNext'))$('gNext').onclick=()=>{gOpen=nxt.id;renderGram();window.scrollTo(0,0)};
+  $('gDone').onclick=()=>{const x=st.gram[c.id]||(st.gram[c.id]={});x.done=!x.done;save();renderChapter(c)};
+  if($('gPrac'))$('gPrac').onclick=()=>gramPractice(c);
+  const gx=box.querySelector('.gx');
+  if(gx){gx.querySelectorAll('.ex p').forEach(p=>p.onclick=()=>{const z=p.querySelector('.cz');z.hidden=!z.hidden});
+    gx.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>speak(c.ex[b.dataset.say][0]));
+    const all=gx.querySelector('[data-all]');if(all)all.onclick=()=>{const cs=gx.querySelectorAll('.cz');const sh=[...cs].some(z=>z.hidden);cs.forEach(z=>z.hidden=!sh);all.textContent=sh?'Skrýt překlady':'Zobrazit všechny překlady'};
+    const sa=gx.querySelector('[data-sayall]');if(sa)sa.onclick=()=>speakAll(c.ex.map(x=>x[0]))}
+}
+function gramPractice(c){
+  voiceStop();const dir=$('sDir').value;
+  run={q:shuffle(c.items.slice()).map(w=>({w,d:dir==='mix'?(Math.random()<.5?'en':'cs'):dir})),i:0,ok:0,bad:0,wrong:[],mode:$('sMode').value,done:false,gram:c.id};
+  show('test');ask();
 }
 /* test */
 let run=null;
@@ -1938,14 +2024,14 @@ function ask(){
     body=`<p class="selfq">Řekni si odpověď nahlas nebo v duchu, klepni na ODKRÝT a pak se ohodnoť.</p><button type="button" class="revb" id="revB">ODKRÝT</button><div class="reveal" id="reveal" hidden></div>`;
   }else if(run.mode==='choice'){
     const field=d==='en'?'cs':'en';
-    const others=shuffle(st.words.filter(x=>x.id!==w.id&&x[field]!==w[field])).slice(0,3).map(x=>x[field]);
+    const others=shuffle((w.gch?GALL.filter(x=>!!x.sent===!!w.sent):st.words).filter(x=>x.id!==w.id&&x[field]!==w[field])).slice(0,3).map(x=>x[field]);
     run.opts=shuffle([w[field],...others]);
     body=`<div class="opts">${run.opts.map((o,k)=>`<button data-k="${k}">${esc(o)}</button>`).join('')}</div><div class="microw"><button type="button" class="mic" id="mic" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg><span>Říct odpověď</span></button></div><p class="vhint" id="vhint"></p>`;
   }else body=`<form class="ans" id="af"><input id="ai" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" lang="${d==='en'?'cs':'en'}" placeholder="${d==='en'?'napiš nebo řekni česky':'napiš nebo řekni anglicky'}"><button type="button" class="mic" id="mic" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg><span>Říct</span></button><button class="chk">Zkontrolovat</button></form><p class="vhint" id="vhint"></p>`;
   $('card').innerHTML=`<div class="meta"><span>Otázka ${run.i+1} z ${run.q.length}</span><span id="sc">${run.ok} ✓ · ${run.bad} ✗</span></div>
   <div class="bar"><i style="width:${pct}%"></i></div>
   <div class="dir">${d==='en'?'Přelož do češtiny':'Přelož do angličtiny'}</div>
-  <div class="word">${esc(prompt)}${d==='en'&&canSpeak?'<button class="say" id="say">▶ přehrát</button>':''}</div>
+  <div class="word${w.sent?' sent':''}">${esc(prompt)}${d==='en'&&canSpeak?'<button class="say" id="say">▶ přehrát</button>':''}</div>
   ${body}${run.mode==='self'?'<div class="judge" id="judge"><button type="button" class="jok" id="jOk" aria-pressed="false">SPRÁVNĚ</button><button type="button" class="jbad" id="jBad" aria-pressed="false">ŠPATNĚ</button></div>':''}<div class="fb" id="fb"></div>
   <div class="row">${run.mode==='self'?'':'<button class="ghost" id="skip">Nevím</button>'}<button class="ghost" id="later">Odložit</button><button class="ghost" id="stop">Ukončit</button></div>`;
   if(matchMedia('(max-width:700px)').matches)$('card').scrollIntoView({block:'start',behavior:'auto'});
@@ -1957,7 +2043,7 @@ function ask(){
   run.revealed=false;if($('revB'))$('revB').onclick=reveal;
   $('later').onclick=()=>{voiceStop();saveRun(run.answered?run.i+1:run.i);run=null;idle();toast('Test je uložený, můžeš v něm kdykoli pokračovat.',true)};
   if(run.mode==='choice')$('card').querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{if(run.answered)return;const field=d==='en'?'cs':'en';grade(run.opts[b.dataset.k]===w[field],b)});
-  else if(run.mode==='type'||!run.mode){$('af').onsubmit=e=>{e.preventDefault();voiceStop();if(run.answered)return next();const v=$('ai').value;if(!v.trim())return;grade(isRight(v,d==='en'?w.cs:w.en),v)};if(!matchMedia('(max-width:700px)').matches)$('ai').focus()}
+  else if(run.mode==='type'||!run.mode){$('af').onsubmit=e=>{e.preventDefault();voiceStop();if(run.answered)return next();const v=$('ai').value;if(!v.trim())return;grade(isRight(v,d==='en'?w.cs:w.en,w.sent),v)};if(!matchMedia('(max-width:700px)').matches)$('ai').focus()}
   setupMic();
 }
 function grade(ok,given,self){
@@ -1990,8 +2076,9 @@ function finish(){
   ${wrong.length?`<div><b>Chyby:</b><ul>${wrong.map(x=>`<li>${esc(x.w.en)} – ${esc(x.w.cs)}</li>`).join('')}</ul></div>`:''}
   <div class="row">${wrong.length?'<button class="go" id="again">Zopakovat chyby</button>':''}<button class="blue" id="newT">Nový test</button></div>`;
   run.done=true;clearRun();
-  if($('again'))$('again').onclick=()=>{run={q:shuffle(wrong.map(x=>({...x}))),i:0,ok:0,bad:0,wrong:[],mode:run.mode,done:false};ask()};
-  $('newT').onclick=start;
+  if(run.gram&&n){const g=st.gram[run.gram]||(st.gram[run.gram]={});g.best=Math.max(g.best||0,pct);g.last=pct;save()}
+  if(run.gram){const b=$('newT');b.textContent='Zpět na kapitolu';const gid=run.gram;b.onclick=()=>{run=null;gOpen=gid;show('gram')}}else $('newT').onclick=start;
+  if($('again'))$('again').onclick=()=>{run={q:shuffle(wrong.map(x=>({...x}))),i:0,ok:0,bad:0,wrong:[],mode:run.mode,done:false,gram:run.gram};ask()};
   renderStats();
 }
 $('start').onclick=start;

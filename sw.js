@@ -1,6 +1,6 @@
 // Offline cache. Při změně souborů zvyš číslo verze.
-const CACHE = 'slovicka-v9';
-const CORE = ['./', 'index.html', 'examples.json', 'manifest.webmanifest',
+const CACHE = 'slovicka-v10';
+const CORE = ['./', 'index.html', 'examples.json', 'grammar.json', 'manifest.webmanifest',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
